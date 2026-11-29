@@ -2,7 +2,8 @@
 
 ## Status
 Accepted. Changes one consequence of 0002, which said the policy was not to be loosened to
-raise Lighthouse's SEO score.
+raise Lighthouse's SEO score. The URL names explainables.kphutt.com since the rename
+(0004).
 
 ## Context
 Lighthouse scored SEO 92 on every page, with one failing audit: "Lighthouse was unable to
@@ -15,7 +16,7 @@ Lighthouse also fails robots.txt on any line it does not know, such as a `Conten
 line.
 
 ## Decision
-`connect-src` names exactly `https://explorables.kphutt.com/robots.txt`. A source with a path
+`connect-src` names exactly `https://explainables.kphutt.com/robots.txt`. A source with a path
 matches only that exact path, so the page can fetch that one public file and nothing else.
 `scripts/check.py` accepts that one source expression, or `'none'`, and fails anything
 broader: `'self'`, the bare origin, a trailing slash, a wildcard, another scheme, another
@@ -28,5 +29,5 @@ nothing is disallowed, so the line added nothing.
 - SEO is 100 on every page.
 - A page's script could fetch robots.txt. It is public, and the request goes to this origin,
   so it reveals nothing and reaches nothing new.
-- On any host other than explorables.kphutt.com (a deploy candidate's own URL, a local
+- On any host other than explainables.kphutt.com (a deploy candidate's own URL, a local
   server), the URL does not match, and Lighthouse reports robots.txt as unreachable again.

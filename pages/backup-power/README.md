@@ -2,7 +2,7 @@
 
 An interactive page. Five houses ride out the same two-week winter power outage, each with a different backup. The backups are a gasoline portable generator, a battery, a battery with a gasoline generator, a natural-gas portable generator and a natural-gas standby generator. You watch who stays warm, then add up the trips outside, refills and installed cost for a whole outage.
 
-Live at <https://explorables.kphutt.com/backup-power/>.
+Live at <https://explainables.kphutt.com/backup-power/>.
 
 ![The storm test on a phone: five houses in a snowstorm, each showing its fridge, its power and who has to go outside](assets/screenshot.jpg)
 

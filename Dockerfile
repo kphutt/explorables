@@ -1,4 +1,4 @@
-# The explorables container: static-web-server plus the checked pages, nothing else.
+# The explainables container: static-web-server plus the checked pages, nothing else.
 #
 # CI copies pages/ into public/ without its READMEs or readable sources, adds the generated
 # robots.txt and sitemap.xml, runs scripts/check.py on that exact output, then copies it in

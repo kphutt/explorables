@@ -7,7 +7,7 @@ plus a robots.txt, a sitemap.xml and an llms.txt.
 Two things in pages/ are for the repository and are never served, so they are left out here:
 
   - every README.md;
-  - each explorable's src/ folder (pages/<slug>/src/). None exists: pages are served as
+  - each explainable's src/ folder (pages/<slug>/src/). None exists: pages are served as
     written (docs/decisions/0002-serve-readable-source.md). The exclusion stays so that a
     build step brought back later starts with its sources already kept out, and
     scripts/check.py fails if a src/ folder reaches the output anyway.
@@ -17,11 +17,11 @@ fails on it, rather than vanishing quietly. OUT is emptied first, so a file dele
 pages/ cannot outlive it in a working tree.
 
 robots.txt, sitemap.xml and llms.txt are generated, never written by hand, so a new
-explorable is in all three the moment its folder exists. The sitemap lists the landing page
-and each explorable's index.html (pages/<slug>/index.html), by absolute URL on ORIGIN, each
+explainable is in all three the moment its folder exists. The sitemap lists the landing page
+and each explainable's index.html (pages/<slug>/index.html), by absolute URL on ORIGIN, each
 with the date of the last commit that changed it, when git can say. llms.txt
 (https://llmstxt.org/) is a plain-text index for language models: who made these pages, the
-author's profiles, and each explorable's title and description, read from its page.
+author's profiles, and each explainable's title and description, read from its page.
 """
 
 from __future__ import annotations
@@ -40,20 +40,21 @@ DEFAULT_OUT = REPO / "public"
 
 # The origin these pages are served from. Its domain mapping is managed with kphutt.com's
 # other infrastructure, outside this repository.
-ORIGIN = "https://explorables.kphutt.com"
+ORIGIN = "https://explainables.kphutt.com"
 
 # Hosts that answer every path with a 301 to the same path and query on another origin, as
 # (old host, new origin) pairs. server/sws.toml holds exactly these as [[advanced.redirects]],
 # and scripts/check.py fails the build if the file and this list differ in either direction.
-# scripts/smoke.py checks each one. Empty: nothing is redirected yet.
-REDIRECTS: list[tuple[str, str]] = []
+# scripts/smoke.py checks each one. explorables.kphutt.com is the site's old name
+# (docs/decisions/0004-rename-to-explainables.md).
+REDIRECTS: list[tuple[str, str]] = [("explorables.kphutt.com", ORIGIN)]
 
 GENERATED = ("robots.txt", "sitemap.xml", "llms.txt")
 
-# The readable-source folder of an explorable: pages/<slug>/src/.
+# The readable-source folder of an explainable: pages/<slug>/src/.
 SOURCES = "src"
 
-# pages/assets/: files several pages share, such as the fonts. Not an explorable, so it is
+# pages/assets/: files several pages share, such as the fonts. Not an explainable, so it is
 # not in the sitemap, and it needs no index.html or README.md. scripts/check.py fails if it
 # holds a page.
 SHARED = "assets"
@@ -64,7 +65,7 @@ def is_readme(name: str) -> bool:
 
 
 def page_paths(source: Path) -> list[str]:
-    """The URL path of every page the sitemap lists: the landing page, then each explorable."""
+    """The URL path of every page the sitemap lists: the landing page, then each explainable."""
     slugs = sorted(p.name for p in source.iterdir()
                    if p.is_dir() and p.name != SHARED and (p / "index.html").is_file())
     return ["/"] + [f"/{slug}/" for slug in slugs]
@@ -104,7 +105,7 @@ def robots_txt() -> str:
 
 
 def page_files(source: Path, path: str) -> list[Path]:
-    """The files that make up a page: the landing page's own two, or an explorable's folder."""
+    """The files that make up a page: the landing page's own two, or an explainable's folder."""
     if path == "/":
         return [source / "index.html", source / "index.css"]
     return [source / path.strip("/")]
@@ -149,7 +150,7 @@ def page_summary(page: Path) -> tuple[str, str]:
 def llms_txt(source: Path, paths: list[str]) -> str:
     _, summary = page_summary(source / "index.html")
     lines = [
-        "# Explorables",
+        "# Explainables",
         "",
         f"> {summary}",
         "",
@@ -159,7 +160,7 @@ def llms_txt(source: Path, paths: list[str]) -> str:
         "",
         *[f"- [{name}]({url})" for name, url in PROFILES.items()],
         "",
-        "## Explorables",
+        "## Explainables",
         "",
     ]
     for path in paths:
@@ -179,10 +180,10 @@ def build(source: Path = SOURCE, out: Path = DEFAULT_OUT) -> None:
 
     def ignore(directory: str, names: list[str]) -> list[str]:
         here = Path(directory).resolve()
-        # Only an explorable's own src/ folder, one level below pages/. A folder named src
+        # Only an explainable's own src/ folder, one level below pages/. A folder named src
         # anywhere else is copied, and check.py fails on it.
-        is_explorable = here.parent == source.resolve()
-        return [n for n in names if is_readme(n) or (is_explorable and n == SOURCES and (here / n).is_dir())]
+        is_explainable = here.parent == source.resolve()
+        return [n for n in names if is_readme(n) or (is_explainable and n == SOURCES and (here / n).is_dir())]
 
     shutil.copytree(source, out, ignore=ignore)
     (out / "robots.txt").write_text(robots_txt(), encoding="utf-8", newline="\n")

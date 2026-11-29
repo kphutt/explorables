@@ -1,21 +1,21 @@
-# Explorables
+# Explainables
 
 Interactive explainers you can play with. Each one is a standalone static page, served at
-`https://explorables.kphutt.com/<slug>/`.
+`https://explainables.kphutt.com/<slug>/`.
 
-| Explorable | What it is |
+| Explainable | What it is |
 |---|---|
-| [backup-power](https://explorables.kphutt.com/backup-power/) | Five houses ride out the same two-week winter power outage, each with a different backup. |
+| [backup-power](https://explainables.kphutt.com/backup-power/) | Five houses ride out the same two-week winter power outage, each with a different backup. |
 
 ## How it works
 
-`pages/` holds the landing page, the 404 page and one folder per explorable. Its `assets/`
+`pages/` holds the landing page, the 404 page and one folder per explainable. Its `assets/`
 folder holds the fonts, icon and card previews the pages share. Pages are served as written,
 without a minifier or npm.
 
 The build script copies the pages to `public/`, leaving out the READMEs. It also generates
 the robots file, the sitemap and an llms.txt, which welcome every crawler and list the
-explorables. `scripts/check.py` checks that output against the rules below. The `Dockerfile`
+explainables. `scripts/check.py` checks that output against the rules below. The `Dockerfile`
 serves the checked output with [static-web-server](https://static-web-server.net).
 
 Each pull request runs the checks and smoke-tests the container. A merge to `main` deploys to
@@ -27,7 +27,7 @@ python scripts/build.py && python scripts/check.py public   # build and check
 python scripts/local_verify.py                              # build, checks and unit tests
 ```
 
-## Adding an explorable
+## Adding an explainable
 
 1. Make a folder `pages/<slug>/`. The slug is lowercase letters, digits and hyphens, and it
    becomes the page's address. The name `assets` is taken.
@@ -54,9 +54,13 @@ The rules:
 
 ## Security model
 
-Explorables run their own JavaScript, so they live on a separate origin,
-`explorables.kphutt.com`. A browser keeps that apart from kphutt.com, so the main site can
+Explainables run their own JavaScript, so they live on a separate origin,
+`explainables.kphutt.com`. A browser keeps that apart from kphutt.com, so the main site can
 keep a policy that allows no script.
+
+The site's old name, `explorables.kphutt.com`, answers every request with a permanent
+redirect (301) to the same path and query on the new name, so old links keep working
+([ADR 0004](docs/decisions/0004-rename-to-explainables.md)).
 
 Every response, the 404 page included, carries a Content-Security-Policy. It blocks inline
 code, loads from other origins and every network call but the robots.txt fetch. Each response
@@ -75,8 +79,8 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
   configuration, the workflows, and each page's markup, script and styles.
 - Content is under Creative Commons Attribution 4.0 International
   ([LICENSE-CONTENT](LICENSE-CONTENT)): the words, numbers, data, images and screenshots each
-  explorable presents, in its HTML and its README. To reuse it, credit Karsten Huttelmaier and link to
-  <https://explorables.kphutt.com/>.
+  explainable presents, in its HTML and its README. To reuse it, credit Karsten Huttelmaier and link to
+  <https://explainables.kphutt.com/>.
 - Fonts keep their own licenses, which are beside them in `pages/assets/fonts/`. Inter and
   Space Grotesk are under the SIL Open Font License 1.1.
 - Pages link to the sources they cite. Those sources belong to their owners, and nothing here

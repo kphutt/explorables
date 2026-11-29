@@ -1,6 +1,6 @@
 name: Build and deploy
 
-# Builds and checks the explorables on every pull request, and on merge to main deploys
+# Builds and checks the explainables on every pull request, and on merge to main deploys
 # them to Cloud Run, blue-green. The deploy job skips itself until the WIF_PROVIDER
 # repository variable is set (AGENTS.md, "Deploying").
 #

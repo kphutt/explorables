@@ -1,4 +1,4 @@
-"""Unit tests for the rule that every server feature explorables do not use stays off.
+"""Unit tests for the rule that every server feature explainables do not use stays off.
 
     python -m unittest discover -s scripts -p "test_*.py"
 
@@ -51,7 +51,11 @@ PAIRS = ((OLD, NEW),)
 
 class Settings(unittest.TestCase):
     def setUp(self):
-        self.parsed = tomllib.loads(ce.CONFIG.read_text(encoding="utf-8"))
+        # The real config, and a copy without its redirects, so each test below can add the
+        # exact list it is about.
+        self.real = tomllib.loads(ce.CONFIG.read_text(encoding="utf-8"))
+        self.parsed = copy.deepcopy(self.real)
+        self.parsed["advanced"].pop("redirects", None)
 
     def problems(self, parsed=None, redirects=()) -> list:
         return rules.server_settings_problems(NAME, parsed or self.parsed, redirects)
@@ -68,7 +72,17 @@ class Settings(unittest.TestCase):
         self.assertTrue(any(needle in p for p in problems), f"no problem mentioning {needle!r}: {problems}")
 
     def test_the_real_config_passes(self):
+        self.assertEqual(self.problems(self.real, tuple(ce.REDIRECTS)), [])
+
+    def test_the_real_config_without_its_redirects_passes_with_none_listed(self):
         self.assertEqual(self.problems(), [])
+
+    def test_the_old_name_redirects_to_the_new_one(self):
+        self.assertEqual(ce.ORIGIN, "https://explainables.kphutt.com")
+        self.assertEqual(list(ce.REDIRECTS), [("explorables.kphutt.com", "https://explainables.kphutt.com")])
+        self.assertEqual(self.real["advanced"]["redirects"], [{
+            "host": "explorables.kphutt.com", "source": "/{**}",
+            "destination": "https://explainables.kphutt.com/$1", "kind": 301}])
 
     def test_every_feature_on_fails(self):
         self.assertEqual(set(ON), set(rules.SERVER_FEATURES_OFF), "ON must cover every feature the gate turns off")
@@ -209,16 +223,20 @@ class Wired(unittest.TestCase):
         self.assertTrue(any("could not be read" in f for f in failures), failures)
 
     def test_the_gate_reads_REDIRECTS(self):
-        # check.py compares the file with the list in scripts/build.py, so listing one that
-        # the file does not carry fails.
+        # check.py compares the file with the list in scripts/build.py, so a list that differs
+        # from what the file carries fails, in either direction.
         old = ce.REDIRECTS
-        ce.REDIRECTS = list(PAIRS)
         try:
-            failures = []
-            ce.check_server(failures)
+            ce.REDIRECTS = list(PAIRS)
+            listed_other = []
+            ce.check_server(listed_other)
+            ce.REDIRECTS = []
+            listed_none = []
+            ce.check_server(listed_none)
         finally:
             ce.REDIRECTS = old
-        self.assertTrue(any("[advanced.redirects] is missing" in f for f in failures), failures)
+        self.assertTrue(any("REDIRECTS needs" in f for f in listed_other), listed_other)
+        self.assertTrue(any("[advanced.redirects] turns on a feature" in f for f in listed_none), listed_none)
 
     def test_the_default_allows_only_headers(self):
         rule = '\n[[advanced.redirects]]\nsource = "/a"\ndestination = "/b"\nkind = 301\n'

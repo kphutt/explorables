@@ -17,11 +17,21 @@ archive/done-YYYY-MM.md (one file per month). -->
   that drops its old `explorables/` copy, its deploy jobs and its deployer's rights on this
   service, then apply it.
 
+- **Keep the old name's redirect.** explorables.kphutt.com answers 301 to
+  explainables.kphutt.com, checked on every deploy. Next: review it no earlier than 2027-12
+  (`docs/decisions/0004-rename-to-explainables.md`).
+- **Rename the repository to explainables.** Next: make the deploy identity's condition and the
+  merge gate's review binding independent of the repository name, prove a deploy, then rename.
+  Any Google Cloud resource recreated later takes the new name.
+
 ## Done
+
+- **Renamed the site to explainables.kphutt.com.** One deploy made the new name canonical and
+  turned the old name into a 301 that keeps the path and query.
 
 - **Tell IndexNow what each deploy changed**, as kphutt.com does, with this host's own key.
 - **Live from this repository.** It is public, its settings are applied as code, and it
-  deploys explorables.kphutt.com with its own identity and image repository. The first
+  deploys explainables.kphutt.com (first explorables.kphutt.com) with its own identity and image repository. The first
   deploy passed the live smoke test, and Lighthouse scores it 100 on performance,
   accessibility, best practices and SEO.
 - **Serve readable source, no minification.** backup-power is served as written, and the npm
