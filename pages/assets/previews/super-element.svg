@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 427" width="640" height="427">
+<title>A wall of precast concrete panels, three wide and four storeys tall, with small connectors in the vertical joints at each floor.</title>
+<defs><pattern id="g" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0V24" fill="none" stroke="#1E2A36" stroke-opacity="0.07"/></pattern></defs>
+<rect width="640" height="427" fill="#F3F0E8"/>
+<rect width="640" height="427" fill="url(#g)"/>
+<rect x="143" y="63" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="263" y="63" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="383" y="63" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="143" y="143" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="263" y="143" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="383" y="143" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="143" y="223" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="263" y="223" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="383" y="223" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="143" y="303" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="263" y="303" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="383" y="303" width="114" height="74" fill="#E3DED2" stroke="#1E2A36" stroke-width="2"/>
+<rect x="254" y="137" width="12" height="6" rx="1.5" fill="#C4501C"/>
+<rect x="374" y="137" width="12" height="6" rx="1.5" fill="#C4501C"/>
+<rect x="254" y="217" width="12" height="6" rx="1.5" fill="#C4501C"/>
+<rect x="374" y="217" width="12" height="6" rx="1.5" fill="#C4501C"/>
+<rect x="254" y="297" width="12" height="6" rx="1.5" fill="#C4501C"/>
+<rect x="374" y="297" width="12" height="6" rx="1.5" fill="#C4501C"/>
+<rect x="80" y="380" width="480" height="6" fill="#1E2A36"/>
+</svg>

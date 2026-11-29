@@ -14,7 +14,8 @@ What it checks, against BASE:
   - indexnow.txt, the IndexNow key, returns 200;
   - robots.txt and sitemap.xml return 200, robots.txt names the sitemap, and every URL the
     sitemap lists returns 200 with no X-Robots-Tag, so it can be found in search;
-  - every pages/<slug>/ is in the sitemap, and /<slug> redirects to exactly /<slug>/;
+  - every pages/<slug>/ is in the sitemap, the landing page links to it (href="/<slug>/"),
+    and /<slug> redirects to exactly /<slug>/;
   - every README path is a 404: the READMEs are for the repository and never served. So is
     every file of an explainable's readable sources (pages/<slug>/src/);
   - a missing page returns 404 with pages/404.html, not the server's built-in page;
@@ -142,6 +143,12 @@ def slugs() -> list[str]:
     return sorted(p.name for p in SOURCE.iterdir() if p.is_dir() and not p.name.startswith(".") and p.name != SHARED)
 
 
+def unlinked(landing: str, found: list[str]) -> list[str]:
+    """The slugs the landing page has no link to, by an href of exactly /<slug>/."""
+    hrefs = set(re.findall(r"""href=["']([^"']*)["']""", landing))
+    return [slug for slug in found if f"/{slug}/" not in hrefs]
+
+
 ALLOW = "OPTIONS, HEAD, GET"
 REFUSED_METHODS = ("POST", "PUT", "DELETE", "PATCH", "TRACE")
 CERT_DAYS = 14
@@ -245,7 +252,7 @@ def main() -> int:
         return headers, body
 
     # A cold instance or a tagged URL still being set up gets about thirty seconds.
-    home_headers, _ = check("/", content_type="text/html", attempts=10)
+    home_headers, home = check("/", content_type="text/html", attempts=10)
     # Proof that the feature switches in the config took effect, not just that the file says
     # so: a renamed key is only warned about, and the server falls back to its default.
     if "ETag" in home_headers:
@@ -276,6 +283,8 @@ def main() -> int:
         failures.append("sitemap does not list the landing page")
 
     found = slugs()
+    for slug in unlinked(home.decode("utf-8", "replace"), found):
+        failures.append(f"/: the landing page has no link to /{slug}/")
     for slug in found:
         if f"/{slug}/" not in paths:
             failures.append(f"sitemap does not list /{slug}/")
@@ -319,7 +328,7 @@ def main() -> int:
             print(f"  - {f}")
         return 1
     print(f"Smoke test passed against {base}: landing page, stylesheet, robots.txt, sitemap.xml")
-    print(f"and its {len(paths)} URL(s), {len(found)} explainable(s), README paths, {len(hidden_sources)} source")
+    print(f"and its {len(paths)} URL(s), {len(found)} explainable(s) linked from the landing page, README paths, {len(hidden_sources)} source")
     print(f"path(s) not served, the 404 page and compression of {len(squeezed)} html, css, js and svg")
     print("file(s), all with every header from server/sws.toml and no X-Robots-Tag; the refused methods, OPTIONS,")
     print(f"the folder with no index page, and {len(REDIRECTS) if local or edge else 0} redirect(s).")
