@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teaching a 1978 computer how a tall wall sways in an earthquake</title>
+<meta name="description" content="A plain-language look at a 1978 engineering thesis on precast concrete panel walls in earthquakes, and its super element: a shortcut that cut the computer time.">
+<link rel="canonical" href="https://explainables.kphutt.com/super-element/">
+<meta property="og:title" content="Teaching a 1978 computer how a tall wall sways in an earthquake">
+<meta property="og:description" content="A plain-language look at a 1978 engineering thesis on precast concrete panel walls in earthquakes, and its super element: a shortcut that cut the computer time.">
+<meta property="og:url" content="https://explainables.kphutt.com/super-element/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Explainables">
+<meta name="twitter:card" content="summary">
+<link rel="author" href="https://kphutt.com/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "@id": "https://explainables.kphutt.com/super-element/#work",
+      "name": "Teaching a 1978 computer how a tall wall sways in an earthquake",
+      "headline": "Teaching a 1978 computer how a tall wall sways in an earthquake",
+      "description": "A plain-language look at a 1978 engineering thesis on precast concrete panel walls in earthquakes, and its super element: a shortcut that cut the computer time.",
+      "url": "https://explainables.kphutt.com/super-element/",
+      "inLanguage": "en",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "isPartOf": {
+        "@id": "https://explainables.kphutt.com/#website"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://explainables.kphutt.com/super-element/"
+      },
+      "author": {
+        "@id": "https://kphutt.com/#person"
+      },
+      "publisher": {
+        "@id": "https://kphutt.com/#person"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://explainables.kphutt.com/#website",
+      "url": "https://explainables.kphutt.com/",
+      "name": "Explainables",
+      "description": "Interactive explainers you can play with, starting with a backup-power storm test.",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://kphutt.com/#person"
+      },
+      "publisher": {
+        "@id": "https://kphutt.com/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://kphutt.com/#person",
+      "name": "Karsten Huttelmaier",
+      "alternateName": "kphutt",
+      "url": "https://kphutt.com/",
+      "description": "I build identity and security infrastructure.",
+      "sameAs": [
+        "https://github.com/kphutt",
+        "https://www.linkedin.com/in/karstenhuttelmaier",
+        "https://stackoverflow.com/users/165112/kphutt",
+        "https://x.com/kphutt"
+      ]
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#F3F0E8">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="../assets/fonts/SpaceGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<nav class="top"><a href="/">Explainables</a></nav>
+<main class="sheet">
+<header>
+<p class="kicker">A 1978 engineering thesis</p>
+<h1>Teaching a 1978 computer how a tall wall sways in an earthquake</h1>
+<p class="lede">In November 1978, Hans-Peter Huttelmaier earned a PhD in engineering at Concordia University in Montréal. This page says what his thesis is about, and where the work to digitize it stands.</p>
+</header>
+
+<section>
+<h2>Walls made of panels</h2>
+<p>The thesis is about shear walls: the stiff walls in a tall building that stop it from being pushed over sideways. Builders were making more of these walls from large precast concrete panels, made ahead of time and joined together.</p>
+<p>The thesis asks how such panel walls respond to earthquakes, paying close attention to the small connectors that tie one panel to the next.</p>
+</section>
+
+<section>
+<h2>The super element</h2>
+<p>Working out a whole wall in fine detail meant solving a huge number of equations, and the thesis notes this cost too much computer time for big structures. Its answer is a “super element”.</p>
+<p>A computer model normally splits a wall into many tiny pieces. The super element squeezes a whole rectangular panel into one big piece that keeps only the points along its edges, so there are far fewer unknowns to solve.</p>
+<figure>
+<svg class="diagram" viewBox="0 0 420 230" role="img" aria-labelledby="diagram-title">
+<title id="diagram-title">One rectangular panel drawn twice. On the left it is split into a grid of small pieces, with a point at every corner of the grid. On the right it is one piece, with points only along its edges.</title>
+<defs>
+<pattern id="mesh" patternUnits="userSpaceOnUse" x="40" y="20" width="20" height="20">
+<path class="d-mesh" d="M0 0H20M0 0V20"></path>
+</pattern>
+<pattern id="nodes" patternUnits="userSpaceOnUse" x="30" y="10" width="20" height="20">
+<circle class="d-node" cx="10" cy="10" r="3.2"></circle>
+</pattern>
+</defs>
+<rect class="d-fill" x="40" y="20" width="120" height="160"></rect>
+<rect x="40" y="20" width="120" height="160" fill="url(#mesh)"></rect>
+<rect class="d-panel" x="40" y="20" width="120" height="160"></rect>
+<rect x="30" y="10" width="140" height="180" fill="url(#nodes)"></rect>
+<rect class="d-fill" x="260" y="20" width="120" height="160"></rect>
+<rect class="d-panel" x="260" y="20" width="120" height="160"></rect>
+<rect x="250" y="10" width="140" height="20" fill="url(#nodes)"></rect>
+<rect x="250" y="170" width="140" height="20" fill="url(#nodes)"></rect>
+<rect x="250" y="30" width="20" height="140" fill="url(#nodes)"></rect>
+<rect x="370" y="30" width="20" height="140" fill="url(#nodes)"></rect>
+<text class="d-label" x="100" y="218" text-anchor="middle">Many small pieces</text>
+<text class="d-label" x="320" y="218" text-anchor="middle">One super element</text>
+</svg>
+<figcaption>The same panel, two ways. The super element keeps only the points on its edges. A drawing made for this page, not a figure from the thesis.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>The program</h2>
+<p>The method was written in FORTRAN as a subroutine called PANEL, which plugs into SAP4, a widely used analysis program of the time. It builds each panel’s stiffness, mass and stress tables. The full listing fills the thesis’s Appendix D.</p>
+</section>
+
+<section>
+<h2>What it found</h2>
+<p>Tests against full detailed models showed the shortcut stays accurate, especially when heavy floors carry most of the weight. In one five-storey wall it cut run time to between 30 and 50 percent of the full model’s.</p>
+<p>The author then studied a 12-storey panel wall under earthquake loading. He changed the connectors’ stiffness, made some storeys solid and removed panels. Losing an outside panel changed the forces a lot; losing an inside one changed little.</p>
+<p>Finally, he found that the building code’s simpler static loads gave a closely matching pattern of connector forces.</p>
+</section>
+
+<section class="status" aria-labelledby="status-h">
+<h2 id="status-h">Where it stands</h2>
+<p>So far the front matter is digitized (its contents lists are still to come) and a five-page proof of concept is being finished. Converting the full thesis comes next.</p>
+</section>
+
+<section class="source">
+<p>Source: Hans-Peter Huttelmaier, <cite>Dynamic Analysis of Shear Walls and Discretely Connected Panel Structures Using a Super Finite Element Technique</cite>, PhD thesis, Concordia University, 1978. <a href="https://spectrum.library.concordia.ca/id/eprint/3069/">Available from Concordia’s Spectrum repository.</a></p>
+</section>
+</main>
+<footer class="foot">
+<p>Written by <a href="https://kphutt.com/">Karsten Huttelmaier</a>. <a href="/">More explainables</a>.</p>
+</footer>
+</body>
+</html>

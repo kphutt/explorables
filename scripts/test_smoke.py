@@ -1,4 +1,4 @@
-"""Unit tests for smoke.py: refused methods, OPTIONS, redirects, the --edge checks and their arguments.
+"""Unit tests for smoke.py: refused methods, OPTIONS, redirects, landing-page links, the --edge checks and their arguments.
 
     python -m unittest discover -s scripts -p "test_*.py"
 
@@ -150,6 +150,17 @@ class Edge(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             smoke.request("GET", base + "/")
         self.assertTrue(str(cm.exception.code).startswith("FAIL: GET "), cm.exception.code)
+
+
+class LandingLinks(unittest.TestCase):
+    def test_every_explainable_on_disk_is_linked_from_the_real_landing_page(self):
+        landing = (smoke.SOURCE / "index.html").read_text(encoding="utf-8")
+        self.assertTrue(smoke.slugs())
+        self.assertEqual(smoke.unlinked(landing, smoke.slugs()), [])
+
+    def test_a_missing_or_inexact_link_is_named(self):
+        landing = '<a href="/one/">One</a> <a href="/two">Two</a> <a href="/three/x.html">Three</a>'
+        self.assertEqual(smoke.unlinked(landing, ["one", "two", "three", "four"]), ["two", "three", "four"])
 
 
 class LocalVerify(unittest.TestCase):
