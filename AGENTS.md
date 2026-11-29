@@ -19,7 +19,9 @@ licenses; this file is how the repository works.
   and header rules it applies), `smoke.py` (a running copy), `check_workflows.py` (the deploy
   workflows), `local_verify.py` (the CI gate, locally), `move_live_tag.py` (deploy helper),
   `harden_github.py` (the repository's GitHub settings), `indexnow.py` (tells search engines
-  what a deploy changed), and their `test_*.py`.
+  what a deploy changed), `make_card_previews.py` (draws the landing-card SVGs in
+  `pages/assets/previews/`; a test fails if they differ from its output), `measure_idle_cpu.py`
+  (optional idle-CPU measurement, not in the gate), and their `test_*.py`.
 - `.github/workflows/`: `ci.yml` (gate, image, deploy) and `rollback.yml`.
 - `BACKLOG.md`: open work. Its top In progress line is the next action.
 
