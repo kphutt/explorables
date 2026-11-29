@@ -9,4 +9,5 @@ is not in the sitemap and holds no page (`scripts/check.py` fails if it does).
 - `favicon.svg`: the icon every page links to, so no browser falls back to `/favicon.ico`.
 - `previews/`: the landing page's card images, one per explainable. `backup-power.jpg` is cut
   from that explainable's own screenshot.
-  `super-element.svg` is a drawing made for the landing page.
+  `super-element.svg` is an animated drawing made for the landing page, and
+  `super-element-still.svg` is its still twin, shown to visitors who prefer reduced motion.

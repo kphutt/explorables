@@ -245,7 +245,11 @@ def check_pages(root: Path, failures: list) -> None:
             if src is not None:
                 check_same_origin(page, src, failures)
 
-        for ref in re.findall(r'(?:href|src)=["\']?([^"\'>\s]+)', html):
+        refs = re.findall(r'(?:href|src)=["\']?([^"\'>\s]+)', html)
+        # A srcset lists "URL width" candidates, so a picture's <source> cannot point nowhere.
+        for srcset in re.findall(r"""\ssrcset\s*=\s*["']?([^"'>]+)""", html, re.I):
+            refs += [c.split()[0] for c in srcset.split(",") if c.strip()]
+        for ref in refs:
             target = rules.resolve_ref(ref, ORIGIN, root, path)
             if target is not None and not target.exists():
                 failures.append(f"{page}: broken internal reference {ref}")
