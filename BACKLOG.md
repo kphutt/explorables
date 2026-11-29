@@ -7,21 +7,9 @@ archive/done-YYYY-MM.md (one file per month). -->
 
 ## Blocked
 
-## In progress
-
-- **Move static-web-server off its beta.** It is on 3.0.0-beta.2, the only release that fixes
-  GHSA-2fch-9x9r-mxmv. Next: move to 3.0.0-beta.3 once it is 7 days old (2026-11-18), which
-  adds hardening for hidden files, OPTIONS requests and basic auth, or to 3.0.0 stable.
-  kphutt.com's Dockerfile moves with it.
-- **Remove explorables from kphutt.com's repository.** Next: merge kphutt.com's pull request
-  that drops its old `explorables/` copy, its deploy jobs and its deployer's rights on this
-  service, then apply it.
-
-- **Keep the old name's redirect.** explorables.kphutt.com answers 301 to
-  explainables.kphutt.com, checked on every deploy. Next: review it no earlier than 2027-12
-  (`docs/decisions/0004-rename-to-explainables.md`).
-- **Rename the repository to explainables.** Not started. Earliest start: 2026-12-02, after the
-  new host and the 301 from the old one have been stable for a few days. The site and the GitHub
+- **Rename the repository to explainables.** Blocked until 2026-12-02: the new name must be
+  stable first, meaning the new host and the 301 from the old one have been stable for a few
+  days. The site and the GitHub
   homepage already use the new name; only the repository name is left. Any Google
   Cloud resource recreated later takes the new name. Do these in order, one pull request each
   where code changes, and stop at the first failed proof:
@@ -61,6 +49,20 @@ archive/done-YYYY-MM.md (one file per month). -->
      `SECURITY.md` and the sentence in `AGENTS.md` ("The header policy") that says the
      repository name keeps the old word; the repository link on the author's profile README.
   8. **Local cleanup:** point each clone's `origin` at `https://github.com/kphutt/explainables.git`.
+
+## In progress
+
+- **Move static-web-server off its beta.** It is on 3.0.0-beta.2, the only release that fixes
+  GHSA-2fch-9x9r-mxmv. Next: move to 3.0.0-beta.3 once it is 7 days old (2026-11-18), which
+  adds hardening for hidden files, OPTIONS requests and basic auth, or to 3.0.0 stable.
+  kphutt.com's Dockerfile moves with it.
+- **Remove explorables from kphutt.com's repository.** Next: merge kphutt.com's pull request
+  that drops its old `explorables/` copy, its deploy jobs and its deployer's rights on this
+  service, then apply it.
+
+- **Keep the old name's redirect.** explorables.kphutt.com answers 301 to
+  explainables.kphutt.com, checked on every deploy. Next: review it no earlier than 2027-12
+  (`docs/decisions/0004-rename-to-explainables.md`).
 
 ## Done
 
