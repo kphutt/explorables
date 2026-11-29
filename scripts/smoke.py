@@ -160,6 +160,8 @@ def request(method: str, url: str, host: str | None = None):
             return r.status, r.headers
     except urllib.error.HTTPError as e:
         return e.code, e.headers
+    except (urllib.error.URLError, OSError) as e:
+        raise SystemExit(f"FAIL: {method} {url} did not answer: {e}")
 
 
 def method_problems(base: str) -> list[str]:

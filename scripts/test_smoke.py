@@ -143,13 +143,22 @@ class Edge(unittest.TestCase):
                     smoke.main()
                 self.assertEqual(cm.exception.code, smoke.__doc__)
 
+    def test_a_server_that_does_not_answer_is_a_fail_line_not_a_traceback(self):
+        server, base = serve()
+        server.shutdown()
+        server.server_close()  # the port now refuses connections
+        with self.assertRaises(SystemExit) as cm:
+            smoke.request("GET", base + "/")
+        self.assertTrue(str(cm.exception.code).startswith("FAIL: GET "), cm.exception.code)
+
 
 class LocalVerify(unittest.TestCase):
     def test_the_smoke_step_passes_local_as_ci_does(self):
         import local_verify
 
         ran = []
-        with mock.patch.object(local_verify, "run", lambda cmd, label: ran.append(cmd)),                 mock.patch.object(sys, "argv", ["local_verify.py", "--smoke", "http://127.0.0.1:8080"]):
+        with (mock.patch.object(local_verify, "run", lambda cmd, label: ran.append(cmd)),
+              mock.patch.object(sys, "argv", ["local_verify.py", "--smoke", "http://127.0.0.1:8080"])):
             local_verify.main()
         self.assertEqual(ran[-1][1:], ["scripts/smoke.py", "http://127.0.0.1:8080", "--local"])
 
