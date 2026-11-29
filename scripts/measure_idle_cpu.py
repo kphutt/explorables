@@ -26,6 +26,7 @@ import os
 import shutil
 import socket
 import struct
+import select
 import subprocess
 import sys
 import tempfile
@@ -102,6 +103,19 @@ class WebSocket:
             if b1 & 0x80:
                 return json.loads(msg)
 
+    def wait_for(self, method: str, timeout: float) -> bool:
+        """Wait up to `timeout` seconds for an event, including one that arrived during a call."""
+        end = time.time() + timeout
+        while True:
+            if any(e.get("method") == method for e in self.events):
+                return True
+            left = end - time.time()
+            if left <= 0:
+                return False
+            if not self.buf and not select.select([self.sock], [], [], min(left, 0.5))[0]:
+                continue
+            self.events.append(self.recv())
+
     def call(self, method: str, **params):
         self.next_id += 1
         self._send({"id": self.next_id, "method": method, "params": params})
@@ -138,10 +152,7 @@ def measure(url: str, chrome: str, seconds: float, settle: float) -> dict:
         ws.call("Page.enable")
         ws.call("Performance.enable", timeDomain="threadTicks")
         ws.call("Page.navigate", url=url)
-        start = time.time()
-        while time.time() - start < 15:
-            if ws.recv().get("method") == "Page.loadEventFired":
-                break
+        ws.wait_for("Page.loadEventFired", 15)  # measure anyway if a page never finishes loading
         time.sleep(settle)
         vis = ws.call("Runtime.evaluate", expression="document.visibilityState+' '+scrollY")["result"]["value"]
         ws.call("Tracing.start", categories="devtools.timeline,disabled-by-default-devtools.timeline.frame",
