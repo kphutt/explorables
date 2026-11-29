@@ -89,7 +89,7 @@ jobs:
       - name: Run it and smoke-test it
         run: |
           docker run -d --name explorables -p 8080:8080 --read-only explorables:candidate
-          python3 scripts/smoke.py http://127.0.0.1:8080
+          python3 scripts/smoke.py http://127.0.0.1:8080 --local
       - name: Show the server log if the smoke test failed
         if: failure()
         run: docker logs explorables || true
@@ -241,6 +241,13 @@ jobs:
       - name: Tell IndexNow which pages changed
         continue-on-error: true
         run: python3 scripts/indexnow.py submit "${{ runner.temp }}/sitemap-before.xml"
+      # The live edge, not only the image: the live origin again, and each old host in
+      # REDIRECTS answering its 301 with a certificate that has more than 14 days left. It runs
+      # after the promotion, so it cannot stop the revision; a failure is answered with a revert
+      # PR. rollback.yml does not run it: after a rollback the live site is, by design, an older
+      # state than main describes. No cloud credentials are used.
+      - name: Smoke-test the live edge
+        run: python3 scripts/smoke.py --edge
       # A candidate that failed after being tagged must not leave its unverified URL reachable.
       - name: Remove the candidate tag
         if: always()

@@ -44,15 +44,17 @@ ON = {
 }
 
 NAME = "server/sws.toml"
-ADVANCED = frozenset({"headers"})
+OLD = "old.example.com"
+NEW = "https://new.example.com"
+PAIRS = ((OLD, NEW),)
 
 
 class Settings(unittest.TestCase):
     def setUp(self):
         self.parsed = tomllib.loads(ce.CONFIG.read_text(encoding="utf-8"))
 
-    def problems(self, parsed=None) -> list:
-        return rules.server_settings_problems(NAME, parsed or self.parsed, ADVANCED)
+    def problems(self, parsed=None, redirects=()) -> list:
+        return rules.server_settings_problems(NAME, parsed or self.parsed, redirects)
 
     def changed(self, key, value=None, remove=False) -> list:
         parsed = copy.deepcopy(self.parsed)
@@ -115,6 +117,40 @@ class Settings(unittest.TestCase):
                 parsed["advanced"][table] = [{"source": "/a", "destination": "/b"}]
                 self.assertNames(self.problems(parsed), f"[advanced.{table}]")
 
+    def with_redirects(self, entries):
+        parsed = copy.deepcopy(self.parsed)
+        parsed["advanced"]["redirects"] = entries
+        return parsed
+
+    def exact(self, **change):
+        entry = {"host": OLD, "source": "/{**}", "destination": f"{NEW}/$1", "kind": 301}
+        entry.update(change)
+        return entry
+
+    def test_the_exact_redirect_list_passes(self):
+        self.assertEqual(self.problems(self.with_redirects([self.exact()]), PAIRS), [])
+
+    def test_a_listed_redirect_missing_from_the_config_fails(self):
+        self.assertNames(self.problems(None, PAIRS), "[advanced.redirects] is missing")
+        self.assertNames(self.problems(self.with_redirects([]), PAIRS), "REDIRECTS needs")
+
+    def test_a_configured_redirect_not_listed_fails(self):
+        self.assertNames(self.problems(self.with_redirects([self.exact()])), "[advanced.redirects]")
+        extra = self.exact(host="other.example.com")
+        self.assertNames(self.problems(self.with_redirects([self.exact(), extra]), PAIRS), "is not in REDIRECTS")
+
+    def test_a_redirect_that_differs_fails(self):
+        for label, change in (("302", {"kind": 302}), ("wildcard host", {"host": "*"}),
+                              ("other source", {"source": "/a"}), ("other destination", {"destination": NEW}),
+                              ("extra key", {"extra": 1})):
+            with self.subTest(label):
+                self.assertNames(self.problems(self.with_redirects([self.exact(**change)]), PAIRS), "REDIRECTS")
+
+    def test_a_wrong_table_fails_even_with_the_right_redirects(self):
+        parsed = self.with_redirects([self.exact()])
+        parsed["advanced"]["rewrites"] = [{"source": "/a", "destination": "/b"}]
+        self.assertNames(self.problems(parsed, PAIRS), "[advanced.rewrites]")
+
     def test_idle_timeout_zero_fails(self):
         self.assertNames(self.changed("idle-timeout", 0), "idle-timeout must be set")
 
@@ -171,6 +207,18 @@ class Wired(unittest.TestCase):
             (Path(tmp) / "server").mkdir()
             rules.check_server_settings(failures, Path(tmp) / "server" / "missing.toml")
         self.assertTrue(any("could not be read" in f for f in failures), failures)
+
+    def test_the_gate_reads_REDIRECTS(self):
+        # check.py compares the file with the list in scripts/build.py, so listing one that
+        # the file does not carry fails.
+        old = ce.REDIRECTS
+        ce.REDIRECTS = list(PAIRS)
+        try:
+            failures = []
+            ce.check_server(failures)
+        finally:
+            ce.REDIRECTS = old
+        self.assertTrue(any("[advanced.redirects] is missing" in f for f in failures), failures)
 
     def test_the_default_allows_only_headers(self):
         rule = '\n[[advanced.redirects]]\nsource = "/a"\ndestination = "/b"\nkind = 301\n'

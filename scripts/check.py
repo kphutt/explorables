@@ -44,7 +44,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import rules  # noqa: E402
-from build import ORIGIN, SHARED, SOURCES, page_paths  # noqa: E402
+from build import ORIGIN, REDIRECTS, SHARED, SOURCES, page_paths  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = REPO / "pages"
@@ -184,8 +184,9 @@ def check_server(failures: list, config: Path = CONFIG) -> None:
             failures.append(f"{name}: no rule for {source!r} with Cache-Control max-age of at least {MIN_LONG_CACHE}")
 
     # Every server feature explorables do not use is off, idle-timeout (the
-    # GHSA-2fch-9x9r-mxmv fix) is at least 1, and no [advanced] table but headers exists.
-    rules.check_server_settings(failures, config, frozenset({"headers"}))
+    # GHSA-2fch-9x9r-mxmv fix) is at least 1, and the [advanced] tables and redirects are
+    # exactly what REDIRECTS in scripts/build.py implies, in both directions.
+    rules.check_server_settings(failures, config, tuple(REDIRECTS))
     general = parsed.get("general", {})
     for key, want in (("page404", "404.html"), ("include-hidden", False), ("compression", True)):
         if general.get(key) != want:

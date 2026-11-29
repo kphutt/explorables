@@ -64,6 +64,8 @@ python -m unittest discover -s scripts -p "test_*.py"       # unit tests
 python scripts/check_workflows.py                           # the deploy workflows' static rules
 python scripts/local_verify.py                              # the CI ci job, locally
 python scripts/smoke.py URL                                 # smoke-test a running copy
+python scripts/smoke.py URL --local                         # ... and each REDIRECTS entry, by Host header
+python scripts/smoke.py --edge                              # the live origin and each live old host
 ```
 
 To smoke-test locally, run the image (`docker build -t explorables . && docker run --rm -p
@@ -101,7 +103,10 @@ Every server feature explorables do not use is written out as off in `server/sws
 `idle-timeout` is set, which is the fix for GHSA-2fch-9x9r-mxmv. A value in the file overrides
 the binary's default and any `SERVER_*` environment variable. `scripts/check.py` fails if one
 is turned on, left out or misspelled, if a key it does not know appears (static-web-server v3
-only warns about one), or if any `[advanced]` table other than `headers` appears.
+only warns about one), or if the `[advanced]` tables are not exactly `headers`, plus
+`redirects` when `REDIRECTS` in `scripts/build.py` is not empty. Each `[[advanced.redirects]]`
+entry must match that list, in order: the old host, source `/{**}`, destination
+`<new origin>/$1`, kind 301 and no other key. An entry missing, extra or different fails.
 
 The pages carry no Content-Security-Policy meta tag. The header is the only policy, so there
 is one copy to keep right. Add or change a header in `server/sws.toml`, and change the floor
@@ -119,6 +124,11 @@ in `scripts/check.py` only as a deliberate decision.
   (a traffic-only `--update-tags`), smoke-tests the tagged URL, and promotes the revision by
   its exact name. If anything fails, the old revision keeps serving. `scripts/check_workflows.py`
   refuses either flag on any deploy command.
+- After a promotion, "Smoke-test the live edge" runs `scripts/smoke.py --edge`, with no cloud
+  credentials: the live origin, and for each `REDIRECTS` entry the live old host's 301 (same
+  path and query) and a certificate with more than 14 days left. It cannot stop the revision,
+  which already serves; a failure is answered with a revert PR. It is not in `rollback.yml`,
+  where the live site is by design older than `main`.
 - After a promotion, `scripts/indexnow.py` tells IndexNow engines (Bing, Yandex and others)
   which pages the deploy changed: new ones, and ones whose sitemap `lastmod` moved. Both its
   steps are `continue-on-error`, so it never fails a deploy. Its key, `pages/indexnow.txt`, is

@@ -6,6 +6,8 @@ candidate revision before it gets any traffic.
 
     python scripts/smoke.py http://127.0.0.1:8080
     python scripts/smoke.py https://cand-abc123---explorables-xyz-uw.a.run.app
+    python scripts/smoke.py http://127.0.0.1:8080 --local   # also checks each redirect, by Host header
+    python scripts/smoke.py --edge                          # the live origin and each live old host
 
 What it checks, against BASE:
   - the landing page and its stylesheet return 200;
@@ -21,7 +23,17 @@ What it checks, against BASE:
   - HTML, CSS, JavaScript and SVG come back compressed when the browser asks for it;
   - every one of those responses carries exactly the headers of the catch-all rule in
     server/sws.toml, Cache-Control included. The expected values are read from that file,
-    so the config is the one place they are written down.
+    so the config is the one place they are written down;
+  - POST, PUT, DELETE, PATCH and TRACE on / are 405, and OPTIONS is 204 with exactly
+    "Allow: OPTIONS, HEAD, GET" (the server hard-codes that list, so an image that widens it
+    fails here);
+  - a folder with no index page (/assets/) is a 404, not a listing;
+  - for each (old host, new origin) in REDIRECTS (scripts/build.py): with --local, a request to
+    the server at BASE carrying the old host as Host, and with --edge, a request to the live old
+    host itself, answers 301 with Location <new origin><same path and query>, for / and for a
+    page with a query string. A 301 from this server image carries none of the custom headers,
+    so none are required on it. --edge also needs the old host's certificate to be valid for
+    more than 14 days. With REDIRECTS empty none of this checks anything.
 
 Standard library only.
 """
@@ -29,6 +41,8 @@ Standard library only.
 from __future__ import annotations
 
 import re
+import socket
+import ssl
 import sys
 import time
 import tomllib
@@ -39,7 +53,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from build import ORIGIN, SHARED, SOURCES  # noqa: E402
+from build import ORIGIN, REDIRECTS, SHARED, SOURCES  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 CONFIG = REPO / "server" / "sws.toml"
@@ -128,10 +142,92 @@ def slugs() -> list[str]:
     return sorted(p.name for p in SOURCE.iterdir() if p.is_dir() and not p.name.startswith(".") and p.name != SHARED)
 
 
+ALLOW = "OPTIONS, HEAD, GET"
+REFUSED_METHODS = ("POST", "PUT", "DELETE", "PATCH", "TRACE")
+CERT_DAYS = 14
+
+
+def request(method: str, url: str, host: str | None = None):
+    """One request with the given method, redirects not followed. Returns (status, headers).
+
+    host, if given, is sent as the Host header, so a local server can be asked as an old name.
+    """
+    headers = {"User-Agent": USER_AGENT}
+    if host:
+        headers["Host"] = host
+    try:
+        with OPENER.open(urllib.request.Request(url, method=method, headers=headers), timeout=20) as r:
+            return r.status, r.headers
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers
+    except (urllib.error.URLError, OSError) as e:
+        raise SystemExit(f"FAIL: {method} {url} did not answer: {e}")
+
+
+def method_problems(base: str) -> list[str]:
+    problems = []
+    for method in REFUSED_METHODS:
+        got, _ = request(method, base + "/")
+        if got != 405:
+            problems.append(f"{method} /: status {got}, expected 405")
+    got, headers = request("OPTIONS", base + "/")
+    if got != 204:
+        problems.append(f"OPTIONS /: status {got}, expected 204")
+    if headers.get("Allow") != ALLOW:
+        problems.append(f"OPTIONS /: Allow is {headers.get('Allow')!r}, expected {ALLOW!r}")
+    return problems
+
+
+def redirect_probes(slug: str | None) -> list[str]:
+    """Paths to ask an old host for: the landing page, and a page with a query string."""
+    return ["/"] + ([f"/{slug}/?x=1"] if slug else [])
+
+
+def redirect_problems(base: str, host: str, origin: str, slug: str | None, local: bool) -> list[str]:
+    """Each probe path answers 301 to the same path and query on origin.
+
+    local: ask the server at base, with host as the Host header. Otherwise ask https://host.
+    No catch-all header is required: this server image adds none to a redirect.
+    """
+    problems = []
+    for path in redirect_probes(slug):
+        url = base + path if local else f"https://{host}{path}"
+        got, headers = request("GET", url, host if local else None)
+        want = origin + path
+        if got != 301 or headers.get("Location") != want:
+            problems.append(f"{host}{path}: status {got} Location {headers.get('Location')!r}, expected 301 to {want}")
+    return problems
+
+
+def cert_days_left(host: str) -> float:
+    """Days until the certificate the server presents for host expires. Raises if it does not verify."""
+    with socket.create_connection((host, 443), timeout=20) as sock:
+        with ssl.create_default_context().wrap_socket(sock, server_hostname=host) as tls:
+            return (ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"]) - time.time()) / 86400
+
+
+def cert_problems(hosts: list[str], days_left=cert_days_left) -> list[str]:
+    """Each host's certificate verifies and has more than CERT_DAYS days left."""
+    problems = []
+    for host in hosts:
+        try:
+            left = days_left(host)
+        except (OSError, ssl.SSLError, KeyError) as e:
+            problems.append(f"{host}: certificate could not be verified: {e}")
+            continue
+        if left <= CERT_DAYS:
+            problems.append(f"{host}: certificate expires in {left:.1f} days, expected more than {CERT_DAYS}")
+    return problems
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    local = "--local" in args
+    edge = "--edge" in args
+    args = [a for a in args if a not in ("--local", "--edge")]
+    if (edge and (args or local)) or (not edge and len(args) != 1):
         sys.exit(__doc__)
-    base = sys.argv[1].rstrip("/")
+    base = ORIGIN if edge else args[0].rstrip("/")
     want = expected_headers()
     failures = []
 
@@ -189,6 +285,16 @@ def main() -> int:
         if got not in (301, 308) or location != f"/{slug}/":
             failures.append(f"/{slug}: status {got} Location {location!r}, expected a redirect to exactly /{slug}/")
 
+    # No index page, no listing: directory-listing = false answers a folder with a 404.
+    check(f"/{SHARED}/", status=404, content_type="text/html")
+    failures.extend(method_problems(base))
+
+    if local or edge:
+        for host, origin in REDIRECTS:
+            failures.extend(redirect_problems(base, host, origin, found[0] if found else None, local))
+    if edge:
+        failures.extend(cert_problems([host for host, _ in REDIRECTS]))
+
     hidden_sources = source_paths()
     for path in hidden_sources:
         check(path, status=404, content_type="text/html")
@@ -215,7 +321,8 @@ def main() -> int:
     print(f"Smoke test passed against {base}: landing page, stylesheet, robots.txt, sitemap.xml")
     print(f"and its {len(paths)} URL(s), {len(found)} explorable(s), README paths, {len(hidden_sources)} source")
     print(f"path(s) not served, the 404 page and compression of {len(squeezed)} html, css, js and svg")
-    print("file(s), all with every header from server/sws.toml and no X-Robots-Tag.")
+    print("file(s), all with every header from server/sws.toml and no X-Robots-Tag; the refused methods, OPTIONS,")
+    print(f"the folder with no index page, and {len(REDIRECTS) if local or edge else 0} redirect(s).")
     return 0
 
 

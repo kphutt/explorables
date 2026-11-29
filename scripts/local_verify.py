@@ -10,8 +10,8 @@ own: it runs the commands of the `ci` job in .github/workflows/ci.yml, in the sa
     python3 -m unittest discover -s scripts -p "test_*.py"
 
 The secret scan runs at the pre-commit stage instead (gitleaks, in the same config). The
-container build and smoke test need Docker; with --smoke URL it runs scripts/smoke.py
-against a copy already running there, such as `docker run --rm -p 8080:8080 --read-only
+container build and smoke test need Docker; with --smoke URL it runs `scripts/smoke.py URL
+--local`, as the ci job does, against a copy already running there, such as `docker run --rm -p 8080:8080 --read-only
 explorables` or static-web-server started on public/ with server/sws.toml.
 
 What it does add is CI's precondition, a clean output directory: CI builds into a fresh
@@ -51,7 +51,7 @@ def main() -> int:
     run([py, "scripts/check_workflows.py"], "workflow check failed")
     run([py, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"], "unit tests failed")
     if smoke:
-        run([py, "scripts/smoke.py", smoke], "smoke test failed")
+        run([py, "scripts/smoke.py", smoke, "--local"], "smoke test failed")
     print("\nlocal gate passed -- matches the CI ci job" + (" and its smoke test" if smoke else " (no smoke test: pass --smoke URL)"))
     return 0
 
