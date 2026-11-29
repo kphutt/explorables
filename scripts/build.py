@@ -42,6 +42,12 @@ DEFAULT_OUT = REPO / "public"
 # other infrastructure, outside this repository.
 ORIGIN = "https://explorables.kphutt.com"
 
+# Hosts that answer every path with a 301 to the same path and query on another origin, as
+# (old host, new origin) pairs. server/sws.toml holds exactly these as [[advanced.redirects]],
+# and scripts/check.py fails the build if the file and this list differ in either direction.
+# scripts/smoke.py checks each one. Empty: nothing is redirected yet.
+REDIRECTS: list[tuple[str, str]] = []
+
 GENERATED = ("robots.txt", "sitemap.xml", "llms.txt")
 
 # The readable-source folder of an explorable: pages/<slug>/src/.

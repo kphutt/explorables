@@ -324,12 +324,14 @@ SERVER_KEYS_ALLOWED = {
 }
 
 
-def server_settings_problems(name: str, config: dict, advanced_allowed: frozenset) -> list:
+def server_settings_problems(name: str, config: dict, redirects: tuple = ()) -> list:
     """What in a parsed server config turns on a feature explorables do not use.
 
-    advanced_allowed is the set of [advanced] tables the config may have. The rest
-    (rewrites, redirects, virtual-hosts, memory-cache) must be absent, which is the only way
-    to turn them off.
+    redirects is the list of (old host, new origin) pairs the site redirects, REDIRECTS in
+    scripts/build.py. [advanced] has exactly the tables `headers`, plus `redirects` when that
+    list is not empty. The rest (rewrites, virtual-hosts, memory-cache) must be absent, which
+    is the only way to turn them off. [[advanced.redirects]] equals, entry for entry, what the
+    list implies, so the config and the list differ in neither direction.
     """
     problems = []
     for section in config:
@@ -349,14 +351,42 @@ def server_settings_problems(name: str, config: dict, advanced_allowed: frozense
     timeout = general.get("idle-timeout")
     if type(timeout) is not int or timeout < 1:
         problems.append(f"{name}: idle-timeout must be set to a whole number of seconds, at least 1, got {timeout!r}")
-    for table in config.get("advanced") or {}:
-        if table not in advanced_allowed:
+    advanced = config.get("advanced") or {}
+    expected_tables = {"headers"} | ({"redirects"} if redirects else set())
+    for table in advanced:
+        if table not in expected_tables:
             problems.append(f"{name}: [advanced.{table}] turns on a feature the site does not use")
+    for table in expected_tables - set(advanced):
+        problems.append(f"{name}: [advanced.{table}] is missing, but the site needs it")
+    if "redirects" in expected_tables and "redirects" in advanced:
+        problems.extend(redirect_problems(name, advanced["redirects"], redirects))
     return problems
 
 
-def check_server_settings(failures: list, config_path: Path,
-                          advanced_allowed: frozenset = frozenset({"headers"})) -> None:
+def expected_redirects(redirects: tuple) -> list:
+    """The [[advanced.redirects]] entries a list of (old host, new origin) pairs implies."""
+    return [{"host": host, "source": "/{**}", "destination": f"{origin}/$1", "kind": 301}
+            for host, origin in redirects]
+
+
+def redirect_problems(name: str, found, redirects: tuple) -> list:
+    want = expected_redirects(redirects)
+    if found == want:
+        return []
+    problems = []
+    got = found if isinstance(found, list) else []
+    for entry in got:
+        if entry not in want:
+            problems.append(f"{name}: [[advanced.redirects]] {entry!r} is not in REDIRECTS")
+    for entry in want:
+        if entry not in got:
+            problems.append(f"{name}: REDIRECTS needs [[advanced.redirects]] {entry!r}, which is missing or different")
+    if not problems:
+        problems.append(f"{name}: [[advanced.redirects]] is not exactly the list REDIRECTS implies: {got!r}")
+    return problems
+
+
+def check_server_settings(failures: list, config_path: Path, redirects: tuple = ()) -> None:
     """Every server feature explorables do not use is written out as off."""
     name = config_path.relative_to(config_path.parent.parent).as_posix()
     try:
@@ -364,7 +394,7 @@ def check_server_settings(failures: list, config_path: Path,
     except (OSError, tomllib.TOMLDecodeError) as e:
         failures.append(f"{name} could not be read: {e}")
         return
-    failures.extend(server_settings_problems(name, config, advanced_allowed))
+    failures.extend(server_settings_problems(name, config, redirects))
 
 
 def resolve_ref(ref: str, base: str, root: Path, page: Path):
