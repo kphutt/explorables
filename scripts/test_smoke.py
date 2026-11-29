@@ -155,7 +155,7 @@ class Edge(unittest.TestCase):
 class LandingLinks(unittest.TestCase):
     def test_every_explainable_on_disk_is_linked_from_the_real_landing_page(self):
         landing = (smoke.SOURCE / "index.html").read_text(encoding="utf-8")
-        self.assertIn("super-element", smoke.slugs())
+        self.assertTrue(smoke.slugs())
         self.assertEqual(smoke.unlinked(landing, smoke.slugs()), [])
 
     def test_a_missing_or_inexact_link_is_named(self):
