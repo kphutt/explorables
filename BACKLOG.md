@@ -21,8 +21,8 @@ archive/done-YYYY-MM.md (one file per month). -->
   explainables.kphutt.com, checked on every deploy. Next: review it no earlier than 2027-12
   (`docs/decisions/0004-rename-to-explainables.md`).
 - **Rename the repository to explainables.** Not started. Earliest start: 2026-12-02, after the
-  new host and the 301 from the old one have been stable for a few days. The site, its GitHub
-  homepage and topics already use the new name; only the repository name is left. Any Google
+  new host and the 301 from the old one have been stable for a few days. The site and the GitHub
+  homepage already use the new name; only the repository name is left. Any Google
   Cloud resource recreated later takes the new name. Do these in order, one pull request each
   where code changes, and stop at the first failed proof:
   1. **Make the deploy identity's condition name-free** (infrastructure repository). Today the
@@ -42,29 +42,24 @@ archive/done-YYYY-MM.md (one file per month). -->
      by construction) and require it to succeed, so the rollback branch of the condition is
      proven too. Dispatch the second only when no deploy is queued, since both share one
      queue.
-  3. **Make the review gate find a repository by id, not name** (private reviewer tooling). Each
-     per-repository binding gains a repository id, parsed strictly: missing, malformed or
-     conflicting refuses. A binding found by id under a different file name is used; a name
-     match with the wrong id refuses; a repository never onboarded still skips. Backfill all
-     existing bindings in the same change by script, from
-     `gh api repos/<owner>/<repo> --jq .node_id`. Proof: its tests pass, and the merge command
-     finds this repository's binding.
+  3. **Make the review tooling outside this repository find a repository by id, not name.**
+     A name match with a different id must refuse, and a repository never onboarded still
+     skips. Proof: its tests pass, and it finds this repository.
   4. **Rename:** `gh repo rename explainables -R kphutt/explorables`. Proof:
      `gh api repos/kphutt/explainables --jq .id` returns the id the repository had before.
      Re-read the `cloud-run` environment, the repository variables and branch protection.
-  5. **Rename the reviewer binding and its routine sources** to the new repository name, then
-     prove it with a test that the binding is found under the new name.
+  5. **Update the review tooling's per-repository record to the new name.** Proof: a test finds
+     it under the new name.
   6. **Prove deploy and review under the new name.** Merge a trivial pull request. The deploy
      job's authentication must succeed and the smoke test pass. Dispatch `rollback.yml` again
-     as the same no-op (revision already serving 100%) and require it to succeed. The review on
-     that pull request must come from an automatic run, not a manual one, and the merge command
-     must find the binding without skipping.
+     as the same no-op (revision already serving 100%) and require it to succeed. The review
+     must have run automatically, and the merge tooling must find its record without skipping.
   7. **Update names that still say explorables:** the infrastructure repository's default
      repository variable, its seed script and the comments that name it (proof: the plan shows
-     no change to the provider); this repository's `REPO` in `scripts/harden_github.py` and
-     `SECURITY.md`; the repository link on the author's profile README.
-  8. **Local cleanup:** `git remote set-url origin https://github.com/kphutt/explainables.git`
-     in each clone, and remove stale `explorables-*` worktrees.
+     no change to the provider); this repository's `REPO` in `scripts/harden_github.py`,
+     `SECURITY.md` and the sentence in `AGENTS.md` ("The header policy") that says the
+     repository name keeps the old word; the repository link on the author's profile README.
+  8. **Local cleanup:** point each clone's `origin` at `https://github.com/kphutt/explainables.git`.
 
 ## Done
 
