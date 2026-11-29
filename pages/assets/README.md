@@ -11,6 +11,12 @@ is not in the sitemap and holds no page (`scripts/check.py` fails if it does).
   drawing made for the landing page, `<slug>.svg`, with a still twin, `<slug>-still.svg`, shown
   to visitors who prefer reduced motion. `backup-power.jpg`, cut from that explainable's own
   screenshot, is the share image of the landing page and of the backup-power page.
+- The four card SVGs are generated, not drawn by hand. `scripts/make_card_previews.py` is their
+  source: change it, then run `python scripts/make_card_previews.py` to rewrite them, and commit
+  both. `python scripts/make_card_previews.py --check` fails if a committed SVG differs, and the
+  unit tests run the same comparison, so CI and the pre-push hook catch a hand edit. To see what
+  a card costs a browser sitting idle, `python scripts/measure_idle_cpu.py URL` (optional, needs
+  Chrome or Chromium, standard library only).
 - The card animations loop without stopping, so they are kept cheap: they move only by
   `animateTransform` with `calcMode="discrete"`, so the browser redraws a card only when its
   pose changes, a few times a second, instead of on every frame. Chromium redraws an
