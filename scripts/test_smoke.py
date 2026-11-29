@@ -8,6 +8,7 @@ differs, and check smoke.py names the difference. The --edge tests stand in for 
 
 from __future__ import annotations
 
+import re
 import ssl
 import sys
 import threading
@@ -161,6 +162,31 @@ class LandingLinks(unittest.TestCase):
     def test_a_missing_or_inexact_link_is_named(self):
         landing = '<a href="/one/">One</a> <a href="/two">Two</a> <a href="/three/x.html">Three</a>'
         self.assertEqual(smoke.unlinked(landing, ["one", "two", "three", "four"]), ["two", "three", "four"])
+
+
+class LandingImages(unittest.TestCase):
+    def test_img_and_source_urls_are_found(self):
+        landing = ('<picture><source media="(x)" srcset="/a/still.svg"><img src="/a/live.svg" alt=""></picture>'
+                   '<img src="https://other.example/x.png" alt="">')
+        self.assertEqual(smoke.landing_images(landing), ["/a/live.svg", "/a/still.svg"])
+
+    def test_every_real_landing_image_exists_on_disk(self):
+        landing = (smoke.SOURCE / "index.html").read_text(encoding="utf-8")
+        images = smoke.landing_images(landing)
+        self.assertIn("/assets/previews/super-element-still.svg", images)
+        for image in images:
+            self.assertTrue((smoke.SOURCE / image.lstrip("/")).is_file(), image)
+
+    def test_the_super_element_card_has_a_reduced_motion_still(self):
+        landing = (smoke.SOURCE / "index.html").read_text(encoding="utf-8")
+        card = re.search(r"<picture>(?:(?!</picture>).)*super-element\.svg(?:(?!</picture>).)*</picture>", landing, re.S)
+        self.assertTrue(card, "the super-element card is not wrapped in <picture>")
+        markup = card.group(0)
+        self.assertRegex(markup, r'<source media="\(prefers-reduced-motion: reduce\)" srcset="/assets/previews/super-element-still\.svg">')
+        self.assertLess(markup.index("<source"), markup.index("<img"))
+        previews = smoke.SOURCE / "assets" / "previews"
+        self.assertIn("<animate", (previews / "super-element.svg").read_text(encoding="utf-8"))
+        self.assertNotIn("<animate", (previews / "super-element-still.svg").read_text(encoding="utf-8"))
 
 
 class LocalVerify(unittest.TestCase):

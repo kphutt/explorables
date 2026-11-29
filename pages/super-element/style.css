@@ -222,3 +222,10 @@ figcaption {
   color: var(--muted);
   font-size: 15px;
 }
+
+/* The source line is a citation, not the story: smaller and in the muted text colour, which
+   has its own light and dark value. */
+.source p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}

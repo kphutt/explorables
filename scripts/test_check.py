@@ -631,6 +631,10 @@ class Icon(GateTest):
         self.tree.edit(self.page(), 'href="/assets/favicon.svg"', 'href="/assets/gone.svg"')
         self.assertFails("broken internal reference /assets/gone.svg")
 
+    def test_a_picture_source_that_is_missing(self):
+        self.tree.edit(self.page(), "</body>", '<picture><source srcset="/assets/gone-still.svg"><img src="/assets/favicon.svg" alt=""></picture></body>')
+        self.assertFails("broken internal reference /assets/gone-still.svg")
+
     def test_a_shortcut_icon_counts(self):
         self.tree.edit(self.page(), '<link rel="icon"', '<link rel="shortcut icon"')
         self.assertEqual(self.tree.failures(), [])

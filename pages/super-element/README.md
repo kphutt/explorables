@@ -17,4 +17,8 @@ Live at <https://explainables.kphutt.com/super-element/>.
 The text summarizes the thesis in plain words and was checked against it. The page carries no
 scans, page images, figures or long excerpts from the thesis. The drawing of one panel, split
 into small pieces and as one super element, and the landing card's preview
-(`pages/assets/previews/super-element.svg`) were made for this site.
+(`pages/assets/previews/super-element.svg`, animated, and `super-element-still.svg` for visitors who prefer reduced motion) were made for this site.
+
+## Source
+
+Hans-Peter Huttelmaier, *Dynamic Analysis of Shear Walls and Discretely Connected Panel Structures Using a Super Finite Element Technique*, PhD thesis, Concordia University, 1978. Available from Concordia’s Spectrum repository: <https://spectrum.library.concordia.ca/id/eprint/3069/>

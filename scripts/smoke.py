@@ -149,6 +149,14 @@ def unlinked(landing: str, found: list[str]) -> list[str]:
     return [slug for slug in found if f"/{slug}/" not in hrefs]
 
 
+def landing_images(landing: str) -> list[str]:
+    """Every same-origin image the landing page names, in <img src> and in <source srcset>."""
+    urls = re.findall(r"""<img\b[^>]*\ssrc\s*=\s*["']([^"']+)["']""", landing, re.I)
+    for srcset in re.findall(r"""<source\b[^>]*\ssrcset\s*=\s*["']([^"']+)["']""", landing, re.I):
+        urls += [c.split()[0] for c in srcset.split(",") if c.strip()]
+    return sorted({u for u in urls if u.startswith("/")})
+
+
 ALLOW = "OPTIONS, HEAD, GET"
 REFUSED_METHODS = ("POST", "PUT", "DELETE", "PATCH", "TRACE")
 CERT_DAYS = 14
@@ -283,6 +291,8 @@ def main() -> int:
         failures.append("sitemap does not list the landing page")
 
     found = slugs()
+    for image in landing_images(home.decode("utf-8", "replace")):
+        check(image, content_type="image/")
     for slug in unlinked(home.decode("utf-8", "replace"), found):
         failures.append(f"/: the landing page has no link to /{slug}/")
     for slug in found:
