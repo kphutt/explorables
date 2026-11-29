@@ -20,8 +20,9 @@ archive/done-YYYY-MM.md (one file per month). -->
 - **Keep the old name's redirect.** explorables.kphutt.com answers 301 to
   explainables.kphutt.com, checked on every deploy. Next: review it no earlier than 2027-12
   (`docs/decisions/0004-rename-to-explainables.md`).
-- **Rename the repository to explainables.** Next: make the deploy identity's condition and the
-  merge gate's review binding independent of the repository name, prove a deploy, then rename.
+- **Rename the repository to explainables.** Next: make the deploy identity's condition, and
+  anything else outside this repository that keys on its name, independent of the name, prove a
+  deploy, then rename.
   Any Google Cloud resource recreated later takes the new name.
 
 ## Done
