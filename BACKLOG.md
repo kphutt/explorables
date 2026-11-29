@@ -42,7 +42,8 @@ archive/done-YYYY-MM.md (one file per month). -->
      by construction) and require it to succeed, so the rollback branch of the condition is
      proven too. Dispatch the second only when no deploy is queued, since both share one
      queue.
-  3. **Make the review tooling outside this repository find a repository by id, not name.**
+  3. **Confirm the review tooling outside this repository finds a repository by id, not name**
+     (build it first if it does not).
      A name match with a different id must refuse, and a repository never onboarded still
      skips. Proof: its tests pass, and it finds this repository.
   4. **Rename:** `gh repo rename explainables -R kphutt/explorables`. Proof:
