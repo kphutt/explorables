@@ -204,6 +204,20 @@ def cert_days_left(host: str) -> float:
             return (ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"]) - time.time()) / 86400
 
 
+def cert_problems(hosts: list[str], days_left=cert_days_left) -> list[str]:
+    """Each host's certificate verifies and has more than CERT_DAYS days left."""
+    problems = []
+    for host in hosts:
+        try:
+            left = days_left(host)
+        except (OSError, ssl.SSLError, KeyError) as e:
+            problems.append(f"{host}: certificate could not be verified: {e}")
+            continue
+        if left <= CERT_DAYS:
+            problems.append(f"{host}: certificate expires in {left:.1f} days, expected more than {CERT_DAYS}")
+    return problems
+
+
 def main() -> int:
     args = sys.argv[1:]
     local = "--local" in args
@@ -277,14 +291,7 @@ def main() -> int:
         for host, origin in REDIRECTS:
             failures.extend(redirect_problems(base, host, origin, found[0] if found else None, local))
     if edge:
-        for host, _ in REDIRECTS:
-            try:
-                left = cert_days_left(host)
-            except (OSError, ssl.SSLError, KeyError) as e:
-                failures.append(f"{host}: certificate could not be verified: {e}")
-                continue
-            if left <= CERT_DAYS:
-                failures.append(f"{host}: certificate expires in {left:.1f} days, expected more than {CERT_DAYS}")
+        failures.extend(cert_problems([host for host, _ in REDIRECTS]))
 
     hidden_sources = source_paths()
     for path in hidden_sources:

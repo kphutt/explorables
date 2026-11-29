@@ -1,16 +1,18 @@
-"""Unit tests for the smoke checks that need a server: refused methods, OPTIONS and redirects.
+"""Unit tests for smoke.py: refused methods, OPTIONS, redirects, the --edge checks and their arguments.
 
     python -m unittest discover -s scripts -p "test_*.py"
 
-Each test runs a small local HTTP server that answers like the real one, or deliberately
-differs, and checks smoke.py names the difference.
+The server tests run a small local HTTP server that answers like the real one, or deliberately
+differs, and check smoke.py names the difference. The --edge tests stand in for the network.
 """
 
 from __future__ import annotations
 
+import ssl
 import sys
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -105,6 +107,51 @@ class Redirects(Served):
     def test_no_security_headers_are_required_on_the_301(self):
         # The test server's 301 carries no HSTS or CSP, and passes.
         self.assertEqual(self.check(self.start()), [])
+
+
+class Edge(unittest.TestCase):
+    def test_edge_asks_the_live_old_host_itself(self):
+        asked = []
+
+        def fake(method, url, host=None):
+            asked.append((method, url, host))
+            return 301, {"Location": NEW + url[len("https://" + OLD):]}
+
+        with mock.patch.object(smoke, "request", fake):
+            self.assertEqual(smoke.redirect_problems("https://unused.example.com", OLD, NEW, "page", local=False), [])
+        self.assertEqual(asked, [("GET", f"https://{OLD}/", None), ("GET", f"https://{OLD}/page/?x=1", None)])
+
+    def test_a_certificate_must_have_more_than_the_threshold_left(self):
+        days = {"ok.example.com": smoke.CERT_DAYS + 1, "edge.example.com": smoke.CERT_DAYS, "low.example.com": 1}
+        problems = smoke.cert_problems(list(days), days.get)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(problems[0].startswith("edge.example.com: certificate expires"), problems)
+        self.assertTrue(problems[1].startswith("low.example.com: certificate expires"), problems)
+
+    def test_a_certificate_that_does_not_verify_fails(self):
+        def broken(host):
+            raise ssl.SSLCertVerificationError("bad cert")
+
+        problems = smoke.cert_problems(["bad.example.com"], broken)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("could not be verified", problems[0])
+
+    def test_edge_takes_no_url_and_no_local(self):
+        for argv in (["--edge", "https://x.example.com"], ["--edge", "--local"], [], ["a", "b"]):
+            with self.subTest(argv=argv), mock.patch.object(sys, "argv", ["smoke.py", *argv]):
+                with self.assertRaises(SystemExit) as cm:
+                    smoke.main()
+                self.assertEqual(cm.exception.code, smoke.__doc__)
+
+
+class LocalVerify(unittest.TestCase):
+    def test_the_smoke_step_passes_local_as_ci_does(self):
+        import local_verify
+
+        ran = []
+        with mock.patch.object(local_verify, "run", lambda cmd, label: ran.append(cmd)),                 mock.patch.object(sys, "argv", ["local_verify.py", "--smoke", "http://127.0.0.1:8080"]):
+            local_verify.main()
+        self.assertEqual(ran[-1][1:], ["scripts/smoke.py", "http://127.0.0.1:8080", "--local"])
 
 
 if __name__ == "__main__":
