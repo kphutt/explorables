@@ -217,9 +217,10 @@ class LocalVerify(unittest.TestCase):
         ran = []
         with (mock.patch.object(local_verify, "run", lambda cmd, label: ran.append(cmd)),
               mock.patch.object(sys, "argv", ["local_verify.py", "--smoke", "http://127.0.0.1:8080"]),
-              contextlib.redirect_stdout(io.StringIO())):  # main() prints "local gate passed"; nothing ran
+              contextlib.redirect_stdout(io.StringIO()) as out):  # main() prints "local gate passed"; nothing ran
             local_verify.main()
         self.assertEqual(ran[-1][1:], ["scripts/smoke.py", "http://127.0.0.1:8080", "--local"])
+        self.assertIn("and its smoke test", out.getvalue())
 
 
 if __name__ == "__main__":
