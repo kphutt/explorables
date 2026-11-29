@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 427" width="640" height="427">
+<title>Two houses in a winter storm power outage: one stays lit on a gasoline generator that needs refilling about every 16 hours, and the other has run its battery empty and gone dark.</title>
+<rect width="640" height="427" fill="#2B3A4F"/>
+<g fill="#DCE6F2" fill-opacity="0.55"><circle cx="37" cy="41" r="2.4"/><circle cx="92" cy="118" r="1.6"/><circle cx="151" cy="27" r="1.6"/><circle cx="203" cy="86" r="2.4"/><circle cx="268" cy="52" r="1.6"/><circle cx="331" cy="133" r="1.6"/><circle cx="389" cy="34" r="2.4"/><circle cx="447" cy="97" r="1.6"/><circle cx="509" cy="58" r="1.6"/><circle cx="583" cy="121" r="2.4"/><circle cx="612" cy="38" r="1.6"/><circle cx="24" cy="172" r="1.6"/><circle cx="71" cy="236" r="2.4"/><circle cx="139" cy="201" r="1.6"/><circle cx="247" cy="179" r="1.6"/><circle cx="296" cy="226" r="2.4"/><circle cx="358" cy="190" r="1.6"/><circle cx="418" cy="244" r="1.6"/><circle cx="476" cy="168" r="2.4"/><circle cx="541" cy="214" r="1.6"/><circle cx="601" cy="251" r="1.6"/><circle cx="118" cy="149" r="2.4"/><circle cx="561" cy="159" r="1.6"/><circle cx="431" cy="148" r="1.6"/><circle cx="173" cy="248" r="2.4"/><circle cx="318" cy="82" r="1.6"/><circle cx="488" cy="22" r="1.6"/></g>
+<g transform="translate(11 -68) scale(1.1)">
+<circle cx="100" cy="300" r="70" fill="#FFC94D" fill-opacity="0.2"/><path d="M40 300 L100 248 L160 300 Z" fill="#46566B"/><rect x="52" y="298" width="96" height="64" fill="#5B6B80"/><rect x="64" y="314" width="24" height="20" rx="2" fill="#FFC94D"/><rect x="112" y="314" width="24" height="20" rx="2" fill="#FFC94D"/><rect x="90" y="330" width="20" height="32" fill="#2E3A4A"/>
+<rect x="-20" y="362" width="620" height="90" fill="#E8EEF5"/>
+<g fill="#FFC94D"><rect x="160" y="299" width="9" height="16" rx="1.5"/><path d="M169 302 h3 v9 h2" fill="none" stroke="#FFC94D" stroke-width="1.6"/></g>
+<rect x="178" y="326" width="44" height="34" rx="5" fill="#D9711A"/>
+<rect x="186" y="334" width="28" height="6" rx="2" fill="#13202E" fill-opacity="0.35"/>
+<path d="M184 326 v-8 h32 v8" fill="none" stroke="#13202E" stroke-width="3"/>
+<circle cx="186" cy="362" r="5" fill="#13202E"/><circle cx="214" cy="362" r="5" fill="#13202E"/>
+<path d="M160 340 C168 340 170 344 178 344" fill="none" stroke="#13202E" stroke-width="2.5"/>
+<defs><clipPath id="lvl"><rect x="180" y="299" width="60" height="16"/></clipPath></defs><g fill="#46566B"><rect x="180" y="300" width="12" height="14" rx="2"/><rect x="195" y="300" width="12" height="14" rx="2"/><rect x="210" y="300" width="12" height="14" rx="2"/><rect x="225" y="300" width="12" height="14" rx="2"/><rect x="240" y="300" width="12" height="14" rx="2"/><rect x="255" y="300" width="12" height="14" rx="2"/><rect x="270" y="300" width="12" height="14" rx="2"/><rect x="285" y="300" width="12" height="14" rx="2"/></g><g fill="#FFC94D" clip-path="url(#lvl)"><rect x="180" y="300" width="12" height="14" rx="2"/><rect x="195" y="300" width="12" height="14" rx="2"/><rect x="210" y="300" width="12" height="14" rx="2"/><rect x="225" y="300" width="12" height="14" rx="2"/><rect x="240" y="300" width="12" height="14" rx="2"/><rect x="255" y="300" width="12" height="14" rx="2"/><rect x="270" y="300" width="12" height="14" rx="2"/><rect x="285" y="300" width="12" height="14" rx="2"/></g>
+<path d="M360 300 L420 248 L480 300 Z" fill="#46566B"/><rect x="372" y="298" width="96" height="64" fill="#5B6B80"/><rect x="384" y="314" width="24" height="20" rx="2" fill="#1C2A3C"/><rect x="432" y="314" width="24" height="20" rx="2" fill="#1C2A3C"/><rect x="410" y="330" width="20" height="32" fill="#2E3A4A"/>
+<rect x="500" y="322" width="34" height="40" rx="4" fill="none" stroke="#C0392B" stroke-width="3"/>
+<rect x="510" y="316" width="14" height="6" rx="1.5" fill="#C0392B"/>
+<rect x="505" y="354" width="24" height="4" rx="1" fill="#C0392B"/>
+<path d="M480 340 C488 340 492 344 500 344" fill="none" stroke="#13202E" stroke-width="2.5"/>
+</g>
+</svg>
