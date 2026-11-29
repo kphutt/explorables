@@ -6,6 +6,7 @@ Interactive explainers you can play with. Each one is a standalone static page, 
 | Explainable | What it is |
 |---|---|
 | [backup-power](https://explainables.kphutt.com/backup-power/) | Five houses ride out the same two-week winter power outage, each with a different backup. |
+| [super-element](https://explainables.kphutt.com/super-element/) | An engineering thesis on concrete panel walls in earthquakes, and the shortcut that cut its computer time. |
 
 ## How it works
 
