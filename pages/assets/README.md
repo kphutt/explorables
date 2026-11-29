@@ -10,7 +10,7 @@ is not in the sitemap and holds no page (`scripts/check.py` fails if it does).
 - `previews/`: the landing page's card images, one per explainable. Each card is an animated
   drawing made for the landing page, `<slug>.svg`, with a still twin, `<slug>-still.svg`, shown
   to visitors who prefer reduced motion. `backup-power.jpg`, cut from that explainable's own
-  screenshot, is the landing page's share image.
+  screenshot, is the share image of the landing page and of the backup-power page.
 - The card animations loop without stopping, so they are kept cheap: they move only by
   `animateTransform` with `calcMode="discrete"`, so the browser redraws a card only when its
   pose changes, a few times a second, instead of on every frame. Chromium redraws an

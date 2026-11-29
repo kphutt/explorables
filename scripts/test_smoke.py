@@ -177,16 +177,35 @@ class LandingImages(unittest.TestCase):
         for image in images:
             self.assertTrue((smoke.SOURCE / image.lstrip("/")).is_file(), image)
 
-    def test_the_super_element_card_has_a_reduced_motion_still(self):
+    def test_every_animated_card_has_a_reduced_motion_still(self):
         landing = (smoke.SOURCE / "index.html").read_text(encoding="utf-8")
-        card = re.search(r"<picture>(?:(?!</picture>).)*super-element\.svg(?:(?!</picture>).)*</picture>", landing, re.S)
-        self.assertTrue(card, "the super-element card is not wrapped in <picture>")
-        markup = card.group(0)
-        self.assertRegex(markup, r'<source media="\(prefers-reduced-motion: reduce\)" srcset="/assets/previews/super-element-still\.svg">')
-        self.assertLess(markup.index("<source"), markup.index("<img"))
         previews = smoke.SOURCE / "assets" / "previews"
-        self.assertIn("<animate", (previews / "super-element.svg").read_text(encoding="utf-8"))
-        self.assertNotIn("<animate", (previews / "super-element-still.svg").read_text(encoding="utf-8"))
+        cards = re.findall(r"<li class=\"card\">.*?</li>", landing, re.S)
+        self.assertTrue(cards, "the landing page has no cards")
+        for card in cards:
+            img = re.search(r'<img src="/assets/previews/([a-z0-9-]+)\.svg"', card)
+            if not img:
+                continue
+            slug = img.group(1)
+            with self.subTest(card=slug):
+                self.assertIn("<picture>", card, f"the {slug} card is not wrapped in <picture>")
+                source = f'<source media="(prefers-reduced-motion: reduce)" srcset="/assets/previews/{slug}-still.svg">'
+                self.assertIn(source, card)
+                self.assertLess(card.index("<source"), card.index("<img"))
+                moving = (previews / f"{slug}.svg").read_text(encoding="utf-8")
+                self.assertIn("<animateTransform", moving)
+                self.assertNotIn("<animate", (previews / f"{slug}-still.svg").read_text(encoding="utf-8"))
+
+    def test_card_animations_redraw_only_when_the_pose_changes(self):
+        # Chromium repaints a smooth animation, or any <animate> of an attribute, on every frame.
+        # A discrete animateTransform repaints only at its steps (pages/assets/README.md).
+        previews = smoke.SOURCE / "assets" / "previews"
+        for svg in sorted(previews.glob("*.svg")):
+            text = svg.read_text(encoding="utf-8")
+            with self.subTest(svg=svg.name):
+                self.assertNotRegex(text, r"<animate[\s>/]|<animateMotion|<set[\s>/]")
+                for tag in re.findall(r"<animateTransform[^>]*>", text):
+                    self.assertIn('calcMode="discrete"', tag)
 
 
 class LocalVerify(unittest.TestCase):
