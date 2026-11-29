@@ -183,7 +183,7 @@ class LandingImages(unittest.TestCase):
         cards = re.findall(r"<li class=\"card\">.*?</li>", landing, re.S)
         self.assertTrue(cards, "the landing page has no cards")
         for card in cards:
-            img = re.search(r'<img src="/assets/previews/([a-z0-9-]+)\.svg"', card)
+            img = re.search(r'<img\b[^>]*\ssrc="/assets/previews/([a-z0-9-]+)\.svg"', card)
             if not img:
                 continue
             slug = img.group(1)
@@ -204,7 +204,7 @@ class LandingImages(unittest.TestCase):
             text = svg.read_text(encoding="utf-8")
             with self.subTest(svg=svg.name):
                 self.assertNotRegex(text, r"<animate[\s>/]|<animateMotion|<set[\s>/]")
-                for tag in re.findall(r"<animateTransform[^>]*>", text):
+                for tag in re.findall(r"<animateTransform\b[^>]*>", text):
                     self.assertIn('calcMode="discrete"', tag)
 
 
