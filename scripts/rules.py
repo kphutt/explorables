@@ -1,6 +1,6 @@
 """The page and header rules the gate (scripts/check.py) applies.
 
-Explorables were first served from kphutt.com's repository, and these checks were shared
+Explainables were first served from kphutt.com's repository, and these checks were shared
 with that site's own gate there. They are copied here so this repository stands alone. The
 rules are unchanged; only the site's defaults are gone.
 
@@ -9,7 +9,7 @@ rules are unchanged; only the site's defaults are gone.
   - check_inline_code fails any inline code a policy would have to allow;
   - check_no_outside_loads fails anything a page loads from another origin;
   - check_server_headers reads the server config and checks its full header set;
-  - check_server_settings checks that every server feature explorables do not use is off;
+  - check_server_settings checks that every server feature explainables do not use is off;
   - resolve_ref and hidden_files are helpers for the broken-link and dot-file checks.
 """
 
@@ -288,7 +288,7 @@ def check_server_headers(
     return headers
 
 
-# Server features explorables do not use, and the value that turns each off. Each one reads
+# Server features explainables do not use, and the value that turns each off. Each one reads
 # the request, so off is less code an attacker's request can reach. Each must be written out,
 # not left to the default: a value in the config file overrides the binary's default and any
 # SERVER_* environment variable, so nothing outside the file can turn one back on.
@@ -325,7 +325,7 @@ SERVER_KEYS_ALLOWED = {
 
 
 def server_settings_problems(name: str, config: dict, redirects: tuple = ()) -> list:
-    """What in a parsed server config turns on a feature explorables do not use.
+    """What in a parsed server config turns on a feature explainables do not use.
 
     redirects is the list of (old host, new origin) pairs the site redirects, REDIRECTS in
     scripts/build.py. [advanced] has exactly the tables `headers`, plus `redirects` when that
@@ -387,7 +387,7 @@ def redirect_problems(name: str, found, redirects: tuple) -> list:
 
 
 def check_server_settings(failures: list, config_path: Path, redirects: tuple = ()) -> None:
-    """Every server feature explorables do not use is written out as off."""
+    """Every server feature explainables do not use is written out as off."""
     name = config_path.relative_to(config_path.parent.parent).as_posix()
     try:
         config = tomllib.loads(config_path.read_text(encoding="utf-8"))

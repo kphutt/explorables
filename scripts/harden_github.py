@@ -47,10 +47,10 @@ SETTINGS = {
     "has_wiki": False,
     "has_projects": False,
     "description": "Interactive explainers you can play with, starting with a backup-power storm test",
-    "homepage": "https://explorables.kphutt.com",
+    "homepage": "https://explainables.kphutt.com",
 }
 
-TOPICS = ["explorable-explanations", "interactive", "static-site", "cloud-run"]
+TOPICS = ["explorable-explanations", "explainers", "interactive", "static-site", "cloud-run"]
 
 
 def protection(with_socket: bool) -> dict:

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import indexnow  # noqa: E402
 
-ORIGIN = "https://explorables.kphutt.com"
+ORIGIN = "https://explainables.kphutt.com"
 
 
 def sitemap(*urls) -> bytes:
@@ -53,7 +53,7 @@ class Changed(unittest.TestCase):
 class Payload(unittest.TestCase):
     def test_payload(self):
         self.assertEqual(indexnow.payload([f"{ORIGIN}/"], ORIGIN, "k"), {
-            "host": "explorables.kphutt.com",
+            "host": "explainables.kphutt.com",
             "key": "k",
             "keyLocation": f"{ORIGIN}/indexnow.txt",
             "urlList": [f"{ORIGIN}/"],
@@ -75,7 +75,7 @@ class Key(unittest.TestCase):
         self.assertEqual(indexnow.KEY_FILE.parent, indexnow.REPO / "pages")
 
     def test_the_payload_names_this_host(self):
-        self.assertEqual(indexnow.payload([], indexnow.ORIGIN, "k")["host"], "explorables.kphutt.com")
+        self.assertEqual(indexnow.payload([], indexnow.ORIGIN, "k")["host"], "explainables.kphutt.com")
 
 
 if __name__ == "__main__":

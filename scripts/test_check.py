@@ -1,8 +1,8 @@
-"""Unit tests for the explorables gate. Standard library only, no network.
+"""Unit tests for the explainables gate. Standard library only, no network.
 
     python -m unittest discover -s scripts -p "test_*.py"
 
-Each test starts from a small explorables tree that passes, breaks one rule, and checks the
+Each test starts from a small explainables tree that passes, breaks one rule, and checks the
 gate names it. The tree is built with scripts/build.py, so the tests also prove the build
 leaves every README and every src/ folder out.
 """
@@ -25,8 +25,8 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <title>Demo</title>
-<meta name="description" content="A demo explorable.">
-<link rel="canonical" href="https://explorables.kphutt.com/demo/">
+<meta name="description" content="A demo explainable.">
+<link rel="canonical" href="https://explainables.kphutt.com/demo/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="demo.css">
 </head>
@@ -42,9 +42,9 @@ LANDING = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Explorables</title>
+<title>Explainables</title>
 <meta name="description" content="The landing page.">
-<link rel="canonical" href="https://explorables.kphutt.com/">
+<link rel="canonical" href="https://explainables.kphutt.com/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/index.css">
 </head>
@@ -69,7 +69,7 @@ class Tree:
     def __init__(self, tmp: Path):
         self.source = tmp / "pages"
         shutil.copytree(ce.SOURCE, self.source, ignore=lambda d, names: [n for n in names if n not in ("README.md", "assets") and Path(d, n).is_dir()])
-        # The real landing page links the real explorables and shared assets, which this tree
+        # The real landing page links the real explainables and shared assets, which this tree
         # leaves out, so it gets a landing page of its own. test_the_real_tree_passes checks
         # the real one.
         (self.source / "index.html").write_text(LANDING, encoding="utf-8")
@@ -329,11 +329,11 @@ class Findable(GateTest):
         self.assertFails("no <title>")
 
     def test_missing_description(self):
-        self.tree.edit(self.page(), '<meta name="description" content="A demo explorable.">', "")
+        self.tree.edit(self.page(), '<meta name="description" content="A demo explainable.">', "")
         self.assertFails("description")
 
     def test_empty_description(self):
-        self.tree.edit(self.page(), 'content="A demo explorable."', 'content=" "')
+        self.tree.edit(self.page(), 'content="A demo explainable."', 'content=" "')
         self.assertFails("description")
 
     def test_two_descriptions(self):
@@ -341,19 +341,19 @@ class Findable(GateTest):
         self.assertFails("description")
 
     def test_missing_canonical(self):
-        self.tree.edit(self.page(), '<link rel="canonical" href="https://explorables.kphutt.com/demo/">', "")
+        self.tree.edit(self.page(), '<link rel="canonical" href="https://explainables.kphutt.com/demo/">', "")
         self.assertFails("canonical link is []")
 
     def test_canonical_to_another_page(self):
-        self.tree.edit(self.page(), 'href="https://explorables.kphutt.com/demo/"', 'href="https://explorables.kphutt.com/"')
+        self.tree.edit(self.page(), 'href="https://explainables.kphutt.com/demo/"', 'href="https://explainables.kphutt.com/"')
         self.assertFails("canonical link")
 
     def test_canonical_on_another_host(self):
-        self.tree.edit(self.page(), 'href="https://explorables.kphutt.com/demo/"', 'href="https://kphutt.com/demo/"')
+        self.tree.edit(self.page(), 'href="https://explainables.kphutt.com/demo/"', 'href="https://kphutt.com/demo/"')
         self.assertFails("canonical link")
 
     def test_relative_canonical(self):
-        self.tree.edit(self.page(), 'href="https://explorables.kphutt.com/demo/"', 'href="/demo/"')
+        self.tree.edit(self.page(), 'href="https://explainables.kphutt.com/demo/"', 'href="/demo/"')
         self.assertFails("canonical link")
 
 
@@ -366,25 +366,25 @@ class Generated(GateTest):
             "User-agent: *",
             "Allow: /",
             "",
-            "Sitemap: https://explorables.kphutt.com/sitemap.xml",
+            "Sitemap: https://explainables.kphutt.com/sitemap.xml",
         ])
 
-    def test_llms_txt_names_the_author_and_lists_each_explorable(self):
+    def test_llms_txt_names_the_author_and_lists_each_explainable(self):
         text = (self.tree.root / "llms.txt").read_text(encoding="utf-8")
         lines = text.splitlines()
-        self.assertEqual(lines[0], "# Explorables")
+        self.assertEqual(lines[0], "# Explainables")
         self.assertTrue(lines[2].startswith("> ") and len(lines[2]) > 2, lines[2])
         self.assertIn("Made by Karsten Huttelmaier (kphutt).", text)
         self.assertIn(build.AUTHOR_URL, text)
         for url in build.PROFILES.values():
             self.assertIn(f"]({url})", text)
-        self.assertIn("- [Demo](https://explorables.kphutt.com/demo/): A demo explorable.", lines)
-        self.assertNotIn("](https://explorables.kphutt.com/)", text)
+        self.assertIn("- [Demo](https://explainables.kphutt.com/demo/): A demo explainable.", lines)
+        self.assertNotIn("](https://explainables.kphutt.com/)", text)
 
     def test_llms_txt_without_a_description(self):
-        self.tree.edit(self.tree.source / "demo" / "index.html", '<meta name="description" content="A demo explorable.">', "")
+        self.tree.edit(self.tree.source / "demo" / "index.html", '<meta name="description" content="A demo explainable.">', "")
         self.tree.build()
-        self.assertIn("- [Demo](https://explorables.kphutt.com/demo/)",
+        self.assertIn("- [Demo](https://explainables.kphutt.com/demo/)",
                       (self.tree.root / "llms.txt").read_text(encoding="utf-8").splitlines())
 
     def test_a_hand_written_llms_txt_is_refused(self):
@@ -398,8 +398,8 @@ class Generated(GateTest):
 
     def test_the_sitemap_carries_lastmod_when_known(self):
         text = build.sitemap_xml(["/", "/demo/"], {"/": "2026-01-02T03:04:05-08:00", "/demo/": ""})
-        self.assertIn("<loc>https://explorables.kphutt.com/</loc><lastmod>2026-01-02T03:04:05-08:00</lastmod>", text)
-        self.assertIn("<loc>https://explorables.kphutt.com/demo/</loc></url>", text)
+        self.assertIn("<loc>https://explainables.kphutt.com/</loc><lastmod>2026-01-02T03:04:05-08:00</lastmod>", text)
+        self.assertIn("<loc>https://explainables.kphutt.com/demo/</loc></url>", text)
 
     def test_last_changed_reads_git_for_a_committed_page(self):
         self.assertRegex(build.last_changed(build.page_files(build.SOURCE, "/")), build.GIT_DATE.pattern)
@@ -433,7 +433,7 @@ class Generated(GateTest):
 
     def test_page_summary_is_plain_text(self):
         self.tree.edit(self.tree.source / "demo" / "index.html", "<title>Demo</title>", "<title>Demo &amp;\n  more</title>")
-        self.assertEqual(build.page_summary(self.tree.source / "demo" / "index.html"), ("Demo & more", "A demo explorable."))
+        self.assertEqual(build.page_summary(self.tree.source / "demo" / "index.html"), ("Demo & more", "A demo explainable."))
 
     def test_the_landing_page_is_its_own_two_files(self):
         self.assertEqual(build.page_files(build.SOURCE, "/"), [build.SOURCE / "index.html", build.SOURCE / "index.css"])
@@ -444,11 +444,11 @@ class Discovery(GateTest):
     def sitemap(self) -> Path:
         return self.tree.root / "sitemap.xml"
 
-    def test_the_build_lists_every_explorable(self):
+    def test_the_build_lists_every_explainable(self):
         text = self.sitemap().read_text(encoding="utf-8")
-        self.assertIn("<loc>https://explorables.kphutt.com/</loc>", text)
-        self.assertIn("<loc>https://explorables.kphutt.com/demo/</loc>", text)
-        self.assertIn("Sitemap: https://explorables.kphutt.com/sitemap.xml",
+        self.assertIn("<loc>https://explainables.kphutt.com/</loc>", text)
+        self.assertIn("<loc>https://explainables.kphutt.com/demo/</loc>", text)
+        self.assertIn("Sitemap: https://explainables.kphutt.com/sitemap.xml",
                       (self.tree.root / "robots.txt").read_text(encoding="utf-8"))
 
     def test_the_build_refuses_a_hand_written_sitemap(self):
@@ -456,25 +456,25 @@ class Discovery(GateTest):
         with self.assertRaises(SystemExit):
             self.tree.build()
 
-    def test_an_explorable_missing_from_the_sitemap(self):
-        self.tree.edit(self.sitemap(), "  <url><loc>https://explorables.kphutt.com/demo/</loc></url>\n", "")
-        self.assertFails("does not list https://explorables.kphutt.com/demo/")
+    def test_an_explainable_missing_from_the_sitemap(self):
+        self.tree.edit(self.sitemap(), "  <url><loc>https://explainables.kphutt.com/demo/</loc></url>\n", "")
+        self.assertFails("does not list https://explainables.kphutt.com/demo/")
 
     def test_the_landing_page_missing_from_the_sitemap(self):
-        self.tree.edit(self.sitemap(), "  <url><loc>https://explorables.kphutt.com/</loc></url>\n", "")
-        self.assertFails("does not list https://explorables.kphutt.com/")
+        self.tree.edit(self.sitemap(), "  <url><loc>https://explainables.kphutt.com/</loc></url>\n", "")
+        self.assertFails("does not list https://explainables.kphutt.com/")
 
     def test_a_path_that_is_not_built(self):
-        self.tree.edit(self.sitemap(), "</urlset>", "  <url><loc>https://explorables.kphutt.com/gone/</loc></url>\n</urlset>")
+        self.tree.edit(self.sitemap(), "</urlset>", "  <url><loc>https://explainables.kphutt.com/gone/</loc></url>\n</urlset>")
         self.assertFails("not a page in the build")
 
     def test_a_file_that_is_not_a_page(self):
-        self.tree.edit(self.sitemap(), "</urlset>", "  <url><loc>https://explorables.kphutt.com/demo/demo.js</loc></url>\n</urlset>")
+        self.tree.edit(self.sitemap(), "</urlset>", "  <url><loc>https://explainables.kphutt.com/demo/demo.js</loc></url>\n</urlset>")
         self.assertFails("not a page in the build")
 
     def test_a_page_without_its_trailing_slash(self):
         # /demo only redirects to /demo/, so it is not the page's URL.
-        self.tree.edit(self.sitemap(), "https://explorables.kphutt.com/demo/</loc>", "https://explorables.kphutt.com/demo</loc>")
+        self.tree.edit(self.sitemap(), "https://explainables.kphutt.com/demo/</loc>", "https://explainables.kphutt.com/demo</loc>")
         self.assertFails("not a page in the build")
 
     def test_a_url_on_another_host(self):
@@ -486,7 +486,7 @@ class Discovery(GateTest):
         self.assertFails("not an absolute URL on")
 
     def test_a_url_listed_twice(self):
-        self.tree.edit(self.sitemap(), "</urlset>", "  <url><loc>https://explorables.kphutt.com/demo/</loc></url>\n</urlset>")
+        self.tree.edit(self.sitemap(), "</urlset>", "  <url><loc>https://explainables.kphutt.com/demo/</loc></url>\n</urlset>")
         self.assertFails("twice")
 
     def test_invalid_xml(self):
@@ -502,24 +502,24 @@ class Discovery(GateTest):
         self.assertFails("robots.txt missing")
 
     def test_robots_txt_without_the_sitemap(self):
-        self.tree.edit(self.tree.root / "robots.txt", "Sitemap: https://explorables.kphutt.com/sitemap.xml\n", "")
+        self.tree.edit(self.tree.root / "robots.txt", "Sitemap: https://explainables.kphutt.com/sitemap.xml\n", "")
         self.assertFails("no 'Sitemap:")
 
     def test_robots_txt_blocking_everything(self):
         self.tree.edit(self.tree.root / "robots.txt", "Allow: /", "Disallow: /")
         self.assertFails("keeps pages out of search")
 
-    def test_robots_txt_blocking_one_explorable(self):
+    def test_robots_txt_blocking_one_explainable(self):
         self.tree.edit(self.tree.root / "robots.txt", "Allow: /", "Allow: /\nDisallow: /demo/")
         self.assertFails("keeps pages out of search")
 
 
 class Layout(GateTest):
-    def test_explorable_without_a_readme(self):
+    def test_explainable_without_a_readme(self):
         (self.tree.source / "demo" / "README.md").unlink()
         self.assertFails("no README.md")
 
-    def test_explorable_without_an_index(self):
+    def test_explainable_without_an_index(self):
         (self.tree.source / "demo" / "index.html").unlink()
         self.assertFails("no index.html")
 
@@ -584,7 +584,7 @@ class IndexNowKey(GateTest):
 
 
 class Shared(GateTest):
-    """pages/assets/ holds files the pages share. It is not an explorable."""
+    """pages/assets/ holds files the pages share. It is not an explainable."""
 
     def setUp(self):
         super().setUp()
@@ -673,7 +673,7 @@ class Sources(GateTest):
 
 
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
-       "connect-src https://explorables.kphutt.com/robots.txt; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
+       "connect-src https://explainables.kphutt.com/robots.txt; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
        "require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests")
 
 
@@ -726,7 +726,7 @@ class Headers(GateTest):
         self.assertEqual(self.tree.failures(), [])
 
     def test_the_config_names_exactly_the_robots_url(self):
-        self.assertEqual(ce.ROBOTS_URL, "https://explorables.kphutt.com/robots.txt")
+        self.assertEqual(ce.ROBOTS_URL, "https://explainables.kphutt.com/robots.txt")
         self.assertIn(f"connect-src {ce.ROBOTS_URL};", self.tree.config.read_text(encoding="utf-8"))
         self.assertEqual(self.tree.failures(), [])
 
@@ -736,14 +736,14 @@ class Headers(GateTest):
             "'self'",
             "*",
             "https:",
-            "https://explorables.kphutt.com",
-            "https://explorables.kphutt.com/",
-            "https://explorables.kphutt.com/robots.txt/",
-            "https://explorables.kphutt.com/*",
+            "https://explainables.kphutt.com",
+            "https://explainables.kphutt.com/",
+            "https://explainables.kphutt.com/robots.txt/",
+            "https://explainables.kphutt.com/*",
             "https://*.kphutt.com/robots.txt",
-            "http://explorables.kphutt.com/robots.txt",
-            "explorables.kphutt.com/robots.txt",
-            "https://explorables.kphutt.com/sitemap.xml",
+            "http://explainables.kphutt.com/robots.txt",
+            "explainables.kphutt.com/robots.txt",
+            "https://explainables.kphutt.com/sitemap.xml",
             "https://kphutt.com/robots.txt",
         ):
             with self.subTest(broader=broader):

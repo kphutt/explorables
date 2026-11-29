@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-test a running copy of explorables.kphutt.com: every page answers, every header is right.
+"""Smoke-test a running copy of explainables.kphutt.com: every page answers, every header is right.
 
 The workflow runs it against the container on the CI runner, and against the Cloud Run
 candidate revision before it gets any traffic.
@@ -16,7 +16,7 @@ What it checks, against BASE:
     sitemap lists returns 200 with no X-Robots-Tag, so it can be found in search;
   - every pages/<slug>/ is in the sitemap, and /<slug> redirects to exactly /<slug>/;
   - every README path is a 404: the READMEs are for the repository and never served. So is
-    every file of an explorable's readable sources (pages/<slug>/src/);
+    every file of an explainable's readable sources (pages/<slug>/src/);
   - a missing page returns 404 with pages/404.html, not the server's built-in page;
   - the feature switches in server/sws.toml took effect: the landing page has no ETag, and
     /health and /metrics are 404s;
@@ -319,7 +319,7 @@ def main() -> int:
             print(f"  - {f}")
         return 1
     print(f"Smoke test passed against {base}: landing page, stylesheet, robots.txt, sitemap.xml")
-    print(f"and its {len(paths)} URL(s), {len(found)} explorable(s), README paths, {len(hidden_sources)} source")
+    print(f"and its {len(paths)} URL(s), {len(found)} explainable(s), README paths, {len(hidden_sources)} source")
     print(f"path(s) not served, the 404 page and compression of {len(squeezed)} html, css, js and svg")
     print("file(s), all with every header from server/sws.toml and no X-Robots-Tag; the refused methods, OPTIONS,")
     print(f"the folder with no index page, and {len(REDIRECTS) if local or edge else 0} redirect(s).")

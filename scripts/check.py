@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check the built explorables before they can be deployed.
+"""Check the built explainables before they can be deployed.
 
-Explorables are standalone interactive pages served from explorables.kphutt.com, their own
+Explainables are standalone interactive pages served from explainables.kphutt.com, their own
 origin, so kphutt.com keeps script-src 'none'. Here a page may load its own script files.
 Everything else is held to the same rules as kphutt.com, applied by scripts/rules.py:
 
@@ -13,11 +13,11 @@ Everything else is held to the same rules as kphutt.com, applied by scripts/rule
     X-Robots-Tag header, and each has a title, a description and its own canonical URL.
     404.html must say noindex;
   - robots.txt allows everything and names the sitemap, and sitemap.xml lists exactly the
-    landing page and every explorable, by absolute URL on ORIGIN;
+    landing page and every explainable, by absolute URL on ORIGIN;
   - server/sws.toml sends the full header set, with a Content-Security-Policy no weaker
     than POLICY_FLOOR on any directive, Trusted Types with no policy allowed, COEP,
     X-Frame-Options, HSTS with includeSubDomains and without preload, compression, every
-    server feature explorables do not use written out as off (rules.SERVER_FEATURES_OFF),
+    server feature explainables do not use written out as off (rules.SERVER_FEATURES_OFF),
     idle-timeout of at least 1, and a long but not immutable cache for fonts and favicon.svg;
   - every pages/<slug>/ has an index.html and a README.md, pages/assets/ (files the pages
     share) holds no page, and no README is in the
@@ -54,7 +54,7 @@ DOCKERFILE = REPO / "Dockerfile"
 # This origin's robots.txt. connect-src may name it and nothing else.
 ROBOTS_URL = f"{ORIGIN}/robots.txt"
 
-# The weakest policy explorables may ship: each directive maps to the only sources it may
+# The weakest policy explainables may ship: each directive maps to the only sources it may
 # hold, and a directive not listed may only be 'none'. So script-src gaining
 # 'unsafe-inline', a hash, a nonce, another origin or a wildcard fails, and so does
 # default-src 'self'.
@@ -117,8 +117,8 @@ EXPECTED_FILES = {
     "index.html": "the landing page would 404",
     "404.html": "missing pages would get the server's built-in page, whose inline <style> the CSP blocks",
     "robots.txt": "crawlers would not be pointed at the sitemap",
-    "sitemap.xml": "search engines would have to find each explorable on their own",
-    "llms.txt": "language models would have no index of the explorables or of who made them",
+    "sitemap.xml": "search engines would have to find each explainable on their own",
+    "llms.txt": "language models would have no index of the explainables or of who made them",
     # Nothing links it. IndexNow engines fetch it to check the key scripts/indexnow.py sends.
     "indexnow.txt": "IndexNow engines would reject every submission",
 }
@@ -183,7 +183,7 @@ def check_server(failures: list, config: Path = CONFIG) -> None:
         if not age or int(age.group(1)) < MIN_LONG_CACHE:
             failures.append(f"{name}: no rule for {source!r} with Cache-Control max-age of at least {MIN_LONG_CACHE}")
 
-    # Every server feature explorables do not use is off, idle-timeout (the
+    # Every server feature explainables do not use is off, idle-timeout (the
     # GHSA-2fch-9x9r-mxmv fix) is at least 1, and the [advanced] tables and redirects are
     # exactly what REDIRECTS in scripts/build.py implies, in both directions.
     rules.check_server_settings(failures, config, tuple(REDIRECTS))
@@ -365,12 +365,12 @@ def main() -> int:
         sys.exit(f"FAIL: build directory not found: {root} (run scripts/build.py)")
     failures = check(root)
     if failures:
-        print(f"Explorables check FAILED ({len(failures)} problem(s)):")
+        print(f"Explainables check FAILED ({len(failures)} problem(s)):")
         for f in failures:
             print(f"  - {f}")
         return 1
     slugs = [p.name for p in SOURCE.iterdir() if p.is_dir() and p.name != SHARED]
-    print(f"Explorables check passed: {len(slugs)} explorable(s), all in the sitemap and findable")
+    print(f"Explainables check passed: {len(slugs)} explainable(s), all in the sitemap and findable")
     print("in search (only 404.html noindex), each with a title, description and canonical URL,")
     print("no inline code, nothing loaded from another origin, no README, source, tooling or")
     print("dot-file served, CSP at or above the floor in server/sws.toml, connect-src only robots.txt,")
