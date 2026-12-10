@@ -21,9 +21,12 @@ licenses; this file is how the repository works.
   `harden_github.py` (the repository's GitHub settings), `indexnow.py` (tells search engines
   what a deploy changed), `make_card_previews.py` (draws the landing-card SVGs in
   `pages/assets/previews/`; a test fails if they differ from its output), `measure_idle_cpu.py`
-  (optional idle-CPU measurement, not in the gate), and their `test_*.py`.
+  (optional idle-CPU measurement, not in the gate), `check_backlog.py` (the backlog files' check,
+  a copy of the shared standard's script), and their `test_*.py`.
 - `.github/workflows/`: `ci.yml` (gate, image, deploy) and `rollback.yml`.
-- `BACKLOG.md`: open work. Its top In progress line is the next action.
+- `explorables-backlog.md`, `explorables-archive.md`, `explorables-notes.md`: open work, closed work
+  and facts git can't show. The top In progress row, else the top Ready to build row, is the next
+  action. See "Backlog" below.
 
 ## Key Decisions
 - **A separate origin.** `kphutt.com`'s policy is `script-src 'none'`. An explainable runs its
@@ -64,6 +67,7 @@ licenses; this file is how the repository works.
 python scripts/build.py && python scripts/check.py public   # build and check
 python -m unittest discover -s scripts -p "test_*.py"       # unit tests
 python scripts/check_workflows.py                           # the deploy workflows' static rules
+python scripts/check_backlog.py explorables EX              # the backlog files' structure
 python scripts/local_verify.py                              # the CI ci job, locally
 python scripts/smoke.py URL                                 # smoke-test a running copy
 python scripts/smoke.py URL --local                         # ... and each REDIRECTS entry, by Host header
@@ -174,13 +178,41 @@ and the pre-commit hooks. There are no npm dependencies. A gitleaks bump also ne
 in `ci.yml` changed to match.
 
 ## Docs and process
-- `ROADMAP.md` holds the big rocks, `BACKLOG.md` the open work (Blocked, In progress, Done;
-  older Done entries move to `archive/done-YYYY-MM.md`), and `docs/decisions/` one record per
-  decision, append-only. Initiative brainstorms go in `docs/design/`.
+- `ROADMAP.md` holds the big rocks, the backlog files the open and closed work, and
+  `docs/decisions/` one record per decision, append-only. Initiative brainstorms go in `docs/design/`.
 - Every change lands through a reviewed pull request. Agent-authored branches use `agent/*`,
   and nothing here merges itself.
 - Write everything as public text, because it is: no local paths, personal data, private
   tracker links or unfixed security findings.
+
+## Backlog
+Work is tracked in three files at the root, `explorables-backlog.md` (open work),
+`explorables-archive.md` (closed work) and `explorables-notes.md` (dated decisions and facts git
+can't show). Row IDs start `EX-`. The rules are in the backlog's "How this file works" block,
+copied from the shared backlog standard (kphutt/skills, `skills/backlogs`, commit de24d2a).
+
+- **One writer.** Only the maintainer's backlog-sync PRs, titled `chore(backlog):`, edit the three
+  files, so a contributor's PR never does, whatever its title.
+- **Every PR body ends with a `Closes:` line.** `Closes: EX-12` names the row the PR finishes
+  (comma-separated for several), or `Closes: none, <reason>` with a real reason. The line goes in
+  the PR body and must survive into the squash commit body. A line `Closes #NNN` (no colon) closes
+  a GitHub issue and goes above it.
+- **The backlog step**, as its own small PR from fresh `main`, one open at a time:
+  1. `git fetch origin` and branch from `origin/main`.
+  2. Find the last sync, the newest commit titled `chore(backlog): sync to <hash>`. List the PRs
+     merged since, and read each one's `Closes:` line from its squash commit body.
+  3. Move each closed row to the top of the archive with the PR number and full commit hash. A PR
+     with no `Closes:` line is a finding: say so in the sync PR body.
+  4. Mirror In progress from our own open PRs (`gh pr list --state open --json number,body,author`,
+     matched by script): a row a PR's `Closes:` line names moves to In progress, and one no open PR
+     claims moves back to Ready to build. Outside PRs are never matched.
+  5. Turn accepted issues into rows. Each takes the `Next ID`, and the same commit raises it.
+     Never move a row into or out of On hold on your own.
+  6. Check each claim in a row against its source, then run
+     `python scripts/check_backlog.py explorables EX`.
+  7. Open the PR, titled `chore(backlog): sync to <short hash of main>`, with
+     `Closes: none, backlog sync`. Its body says the script matches the shared standard's copy at
+     commit de24d2a, and that a byte-for-byte compare showed it.
 
 ## Git attribution
 
