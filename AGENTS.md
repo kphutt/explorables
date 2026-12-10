@@ -199,8 +199,8 @@ copied from the shared backlog standard (kphutt/skills, `skills/backlogs`, commi
   a GitHub issue and goes above it.
 - **The backlog step**, as its own small PR from fresh `main`, one open at a time:
   1. `git fetch origin` and branch from `origin/main`.
-  2. Find the last sync, the newest commit titled `chore(backlog): sync to <hash>`. List the PRs
-     merged since, and read each one's `Closes:` line from its squash commit body.
+  2. Find the last sync, the newest commit titled `chore(backlog): sync to <hash>`, or else the
+     commit titled `chore(backlog): set up the backlog`. List the PRs merged since, and read each one's `Closes:` line from its squash commit body.
   3. Move each closed row to the top of the archive with the PR number and full commit hash. A PR
      with no `Closes:` line is a finding: say so in the sync PR body.
   4. Mirror In progress from our own open PRs (`gh pr list --state open --json number,body,author`,
