@@ -7,6 +7,7 @@ own: it runs the commands of the `ci` job in .github/workflows/ci.yml, in the sa
     python3 scripts/build.py
     python3 scripts/check.py public
     python3 scripts/check_workflows.py
+    python3 scripts/check_backlog.py explorables EX
     python3 -m unittest discover -s scripts -p "test_*.py"
 
 The secret scan runs at the pre-commit stage instead (gitleaks, in the same config). The
@@ -49,6 +50,7 @@ def main() -> int:
     run([py, "scripts/build.py"], "build failed")
     run([py, "scripts/check.py", "public"], "build check failed")
     run([py, "scripts/check_workflows.py"], "workflow check failed")
+    run([py, "scripts/check_backlog.py", "explorables", "EX"], "backlog check failed")
     run([py, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"], "unit tests failed")
     if smoke:
         run([py, "scripts/smoke.py", smoke, "--local"], "smoke test failed")

@@ -27,7 +27,7 @@ OLD = "old.example.com"
 NEW = "https://new.example.com"
 
 
-def serve(refuse=smoke.REFUSED_METHODS, options=(204, smoke.ALLOW), redirect=True, location=None, status=301):
+def serve(refuse=smoke.REFUSED_METHODS, options=(204, smoke.ALLOW), redirect=True, location=None, status=301, hsts=None):
     """A server on a free port: the real answers by default, one thing different per test."""
 
     class Handler(BaseHTTPRequestHandler):
@@ -43,6 +43,9 @@ def serve(refuse=smoke.REFUSED_METHODS, options=(204, smoke.ALLOW), redirect=Tru
             elif redirect and self.headers.get("Host") == OLD:
                 self.send_response(status)
                 self.send_header("Location", location or NEW + self.path)
+                value = smoke.expected_headers()[smoke.HSTS] if hsts is None else hsts
+                if value:
+                    self.send_header(smoke.HSTS, value)
             else:
                 self.send_response(200)
             self.send_header("Content-Length", "0")
@@ -107,9 +110,12 @@ class Redirects(Served):
     def test_the_wrong_destination_fails(self):
         self.assertEqual(len(self.check(self.start(location="https://elsewhere.example.com/"))), 2)
 
-    def test_no_security_headers_are_required_on_the_301(self):
-        # The test server's 301 carries no HSTS or CSP, and passes.
-        self.assertEqual(self.check(self.start()), [])
+    def test_the_301_must_carry_the_catch_all_hsts(self):
+        for hsts in ("", "max-age=1"):
+            with self.subTest(hsts=hsts):
+                problems = self.check(self.start(hsts=hsts))
+                self.assertEqual(len(problems), 2, problems)
+                self.assertIn("Strict-Transport-Security is", problems[0])
 
 
 class Edge(unittest.TestCase):
@@ -118,7 +124,7 @@ class Edge(unittest.TestCase):
 
         def fake(method, url, host=None):
             asked.append((method, url, host))
-            return 301, {"Location": NEW + url[len("https://" + OLD):]}
+            return 301, {"Location": NEW + url[len("https://" + OLD):], smoke.HSTS: smoke.expected_headers()[smoke.HSTS]}
 
         with mock.patch.object(smoke, "request", fake):
             self.assertEqual(smoke.redirect_problems("https://unused.example.com", OLD, NEW, "page", local=False), [])
