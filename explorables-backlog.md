@@ -7,39 +7,46 @@ Open work for explorables. Closed work is in [explorables-archive.md](explorable
 
 - Repo: https://github.com/kphutt/explorables
 - Board: this file
+- Infrastructure: https://github.com/kphutt/kphutt.github.io (`infra/`, OpenTofu; it also holds kphutt.com)
 - Ask for work: [open an issue](https://github.com/kphutt/explorables/issues/new/choose)
+
+## Overview
+
+**Goal:** the site is served from explainables.kphutt.com by a repository of the same name, and nothing still depends on the old word.
+
+**Background:** the pages were renamed from explorables to explainables because the new name says what they are, and the repository follows in the order EX-9 to EX-16 (`docs/decisions/0004-rename-to-explainables.md`). Terms such as the deploy identity and the review tooling are defined in [explorables-notes.md](explorables-notes.md).
 
 Next ID: EX-17
 
 ## Needs the maintainer
 
-- EX-7: Apply kphutt.com's infrastructure change that drops its old deployer's rights on this service, then say so.
+- EX-7: Apply kphutt.com's infrastructure change that removes its old deploy identity's rights on this service, then say so.
+- EX-9: Apply kphutt/kphutt.github.io#89 (the deploy identity's new condition), then say so.
 
 ## In progress
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| | Nothing in progress | | | | |
+| EX-6 | Move static-web-server to 3.0.0-beta.5 | agent | The image is on 3.0.0-beta.2, the first release that fixes advisory GHSA-2fch-9x9r-mxmv. Later betas add hardening for hidden files, OPTIONS requests and basic auth. | Pull request #17 carries `Closes: EX-6`; merge it when its checks pass and its review threads are resolved | The `Dockerfile` pins 3.0.0-beta.5 by version and digest (the image's content hash), and `python scripts/local_verify.py` and the CI container smoke test pass |
 
 ## Blocked
 
 | # | Item | Who | Description | Next step | Done when | Since |
 |---|---|---|---|---|---|---|
-| EX-7 | Finish removing explorables from kphutt.com's repository | maintainer | The pull request that drops its old `explorables/` copy and deploy jobs is merged. Its apply, which also drops the old deployer's rights on this service, is still to do. | Waiting on: the apply of kphutt.com's infrastructure change | `tofu plan` in kphutt.com's `infra/` shows no change and the old deployer has no role on the `explorables` service | 2026-12-10 |
-| EX-10 | Prove deploys under the old name | agent | Dispatch `ci.yml` on main, then `rollback.yml` as a no-op, and require both to pass. This shows the name-free identity condition admits both workflows before the rename. Blocked by EX-9. Blocks EX-12. | Waiting on: EX-9 applied; dispatch the second only when no deploy is queued | Both workflow runs succeed: authentication passes and the smoke test passes | 2026-12-10 |
-| EX-12 | Rename the repository to explainables | agent | Rename the repository once deploys are proven and the review tooling finds a repository by id. Blocked by EX-10, EX-11. Blocks EX-13. | Waiting on: EX-10 and EX-11 done | `gh api repos/kphutt/explainables --jq .id` returns the id the repository had before, and the `cloud-run` environment, repository variables and branch protection read back unchanged | 2026-12-10 |
-| EX-13 | Point the review tooling's per-repository record at the new name | agent | The review tooling outside this repository keeps a record under the old name. Blocked by EX-12. Blocks EX-14. | Waiting on: EX-12 done | A test in that tooling finds the record under the new name | 2026-12-10 |
+| EX-7 | Finish removing explorables from kphutt.com's repository | maintainer | kphutt.com's pull request that removes its old `explorables/` copy and deploy jobs is merged. Its apply, which also removes the rights its old deploy identity held on this service, is still to do. | Waiting on: the apply of kphutt.com's infrastructure change | `tofu plan` in kphutt.com's `infra/` shows no change and the old deploy identity has no role on the `explorables` service | 2026-12-10 |
+| EX-9 | Make the deploy identity's condition name-free | maintainer | The condition of the identity this repository's workflows deploy as names the repository in two `workflow_ref` values, which a rename would break; the fix is merged in [kphutt/kphutt.github.io#89](https://github.com/kphutt/kphutt.github.io/pull/89) and only its apply is left. Blocks EX-10. | Waiting on: the apply of kphutt.github.io's `infra/` plan (0 to add, 1 to change, 0 to destroy) | `tofu plan` in that repository's `infra/` shows no change, and the provider's condition requires `attribute.deploy_workflow in ["ci", "rollback"]` | 2026-12-11 |
+| EX-10 | Prove deploys under the old name | agent | Dispatch `ci.yml` on main, then `rollback.yml` as a no-op, and require both to pass. This shows the name-free identity condition admits both workflows before the rename. Blocked by EX-9. Blocks EX-12. | Waiting on: EX-9 applied (run each workflow only while no deploy is queued) | Both workflow runs succeed: authentication passes and the smoke test passes | 2026-12-10 |
+| EX-12 | Rename the repository to explainables | agent | Rename the repository once deploys are proven and the review tooling finds a repository by id. Blocked by EX-10, EX-11. Blocks EX-13. | Waiting on: EX-10 and EX-11 done | `gh api repos/kphutt/explainables --jq .id` returns 1455785428, the id the repository has today, and the `cloud-run` environment, repository variables and branch protection read back unchanged | 2026-12-10 |
+| EX-13 | Point the review tooling's per-repository record at the new name | agent | The review tooling's binding file for this repository is named for the old name. Blocked by EX-12. Blocks EX-14. | Waiting on: EX-12 done | The tooling's own test run finds the binding file under the new name | 2026-12-10 |
 | EX-14 | Prove deploy and review under the new name | agent | Merge a trivial pull request, then dispatch `rollback.yml` as a no-op, to show authentication, review and merge tooling all work under the new name. Blocked by EX-13. Blocks EX-15, EX-16. | Waiting on: EX-13 done | The deploy job's authentication and smoke test pass, the rollback no-op passes, and the review ran on its own and the merge tooling found its record | 2026-12-10 |
 | EX-15 | Update the names that still say explorables | agent | Change the infrastructure repository's default variable, seed script and comments, `REPO` in `scripts/harden_github.py`, `SECURITY.md`, the rename sentence in `AGENTS.md`, the author's profile link, and the three backlog file names. Blocked by EX-14. | Waiting on: EX-14 done | The infrastructure plan shows no change to the provider and `git grep -n explorables` finds only the Google Cloud resource names and history | 2026-12-10 |
-| EX-16 | Point each local clone's origin at the new name | agent | Each clone's `origin` still names the old repository. Blocked by EX-14. | Waiting on: EX-14 done | `git remote get-url origin` prints `https://github.com/kphutt/explainables.git` in every clone | 2026-12-10 |
+| EX-16 | Point each local clone's origin at the new name | agent | A clone's `origin` still names the old repository after the rename, and GitHub forwards it until then. Blocked by EX-14. | Waiting on: EX-14 done | `git remote get-url origin` prints `https://github.com/kphutt/explainables.git` in the agent's clone, and the maintainer has run `git remote set-url origin` in theirs | 2026-12-10 |
 
 ## Ready to build
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| EX-6 | Move static-web-server to 3.0.0-beta.5 | agent | The image is on 3.0.0-beta.2, the first release that fixes GHSA-2fch-9x9r-mxmv. Later betas add hardening for hidden files, OPTIONS requests and basic auth. | Read the release notes of every beta since beta.2 for new or renamed config keys, then pin beta.5 by version and digest | The `Dockerfile` pins 3.0.0-beta.5 by version and digest, and `python scripts/local_verify.py` and the CI container smoke test pass |
-| EX-9 | Make the deploy identity's condition name-free | agent | The identity provider's condition names the repository in two `workflow_ref` values, which a rename would break; the mapping is in the notes. Blocks EX-10. | Open the pull request in kphutt.com's `infra/` and update the test that pins the condition; the apply is the maintainer's | The plan changes only the provider's attribute mapping and condition, in place, and the condition test passes |
-| EX-11 | Make the review tooling find a repository by id, not name | agent | The review tooling outside this repository matches on the repository name. A name match with a different id must refuse, and a repository never onboarded must still skip. Blocks EX-12. | Check its current lookup, and build the id match if it is missing | Its tests pass and it finds this repository by id |
+| EX-11 | Make the review tooling find a repository by id, not name | agent | The merge tool that checks a pull request was reviewed matches on the repository name, so a rename would skip the review; it is kept in the maintainer's own tooling, outside any repository linked here. Blocks EX-12. | Check whether its lookup already matches on id, and build the id match only if it does not | Its tests pass, including a name match with a different id refusing and a never-onboarded repository skipping, and it finds this repository by id |
 
 ## Needs definition
 
