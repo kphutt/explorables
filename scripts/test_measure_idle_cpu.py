@@ -211,10 +211,10 @@ class WebSocketClient(unittest.TestCase):
 
         def script(conn):
             conn.sendall(frame(b'{"method": "Other"}') + frame(b'{"method": "Wanted"}'))
-            release.wait(5)
+            release.wait(10)
         server, ws = connect(script)
         try:
-            self.assertTrue(ws.wait_for("Wanted", 5))
+            self.assertTrue(ws.wait_for("Wanted", 1))
         finally:
             release.set()
         self.assertEqual([e["method"] for e in ws.events], ["Other", "Wanted"])
