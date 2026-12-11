@@ -32,8 +32,8 @@ What it checks, against BASE:
   - for each (old host, new origin) in REDIRECTS (scripts/build.py): with --local, a request to
     the server at BASE carrying the old host as Host, and with --edge, a request to the live old
     host itself, answers 301 with Location <new origin><same path and query>, for / and for a
-    page with a query string. A 301 from this server image carries none of the custom headers,
-    so none are required on it. --edge also needs the old host's certificate to be valid for
+    page with a query string. The 301 must carry the catch-all rule's
+    Strict-Transport-Security, which the rule's scope = "all" sends on it. --edge also needs the old host's certificate to be valid for
     more than 14 days. With REDIRECTS empty none of this checks anything.
 
 Standard library only.
@@ -97,6 +97,9 @@ def fetch(url: str, attempts: int = 1):
     if isinstance(last, tuple):
         return last
     raise SystemExit(f"FAIL: {url} did not answer after {attempts} attempt(s): {last}")
+
+
+HSTS = "Strict-Transport-Security"
 
 
 def expected_headers() -> dict:
@@ -202,15 +205,19 @@ def redirect_problems(base: str, host: str, origin: str, slug: str | None, local
     """Each probe path answers 301 to the same path and query on origin.
 
     local: ask the server at base, with host as the Host header. Otherwise ask https://host.
-    No catch-all header is required: this server image adds none to a redirect.
+    The 301 must also carry the catch-all rule's Strict-Transport-Security value, read from
+    server/sws.toml: the rule's scope = "all" sends it on a redirect.
     """
     problems = []
+    hsts = expected_headers()[HSTS]
     for path in redirect_probes(slug):
         url = base + path if local else f"https://{host}{path}"
         got, headers = request("GET", url, host if local else None)
         want = origin + path
         if got != 301 or headers.get("Location") != want:
             problems.append(f"{host}{path}: status {got} Location {headers.get('Location')!r}, expected 301 to {want}")
+        if got == 301 and headers.get(HSTS) != hsts:
+            problems.append(f"{host}{path}: {HSTS} is {headers.get(HSTS)!r} on the 301, expected {hsts!r}")
     return problems
 
 
