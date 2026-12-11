@@ -251,7 +251,17 @@ def check_pages(root: Path, failures: list) -> None:
             refs += [c.split()[0] for c in srcset.split(",") if c.strip()]
         for ref in refs:
             target = rules.resolve_ref(ref, ORIGIN, root, path)
-            if target is not None and not target.exists():
+            if not_in_build(target, root):
+                failures.append(f"{page}: broken internal reference {ref}")
+
+    # A stylesheet's url() is resolved from the stylesheet's own folder. The server answers
+    # a missing font or image with the 404 page, so a broken one is a silent fallback.
+    for path in sorted(root.rglob("*.css")):
+        css = path.read_text(encoding="utf-8", errors="replace")
+        page = path.relative_to(root).as_posix()
+        for ref in re.findall(r"url\(\s*['\"]?([^'\")]+)", css, re.I):
+            target = rules.resolve_ref(ref, ORIGIN, root, path)
+            if not_in_build(target, root):
                 failures.append(f"{page}: broken internal reference {ref}")
 
     # Script modules can load other modules. Each specifier must stay on this origin.
@@ -262,6 +272,14 @@ def check_pages(root: Path, failures: list) -> None:
         page = path.relative_to(root).as_posix()
         for spec in imports.findall(path.read_text(encoding="utf-8", errors="replace")):
             check_same_origin(page, spec, failures)
+
+
+def not_in_build(target, root: Path) -> bool:
+    """True for a resolved reference that is not a file in the build. A browser stops `..` at
+    the site root, so a path that climbs out of the build is missing even if the disk has it."""
+    if target is None:
+        return False
+    return not (target.exists() and target.resolve().is_relative_to(root.resolve()))
 
 
 def check_same_origin(page: str, url: str, failures: list) -> None:

@@ -68,7 +68,7 @@ class Tree:
 
     def __init__(self, tmp: Path):
         self.source = tmp / "pages"
-        shutil.copytree(ce.SOURCE, self.source, ignore=lambda d, names: [n for n in names if n not in ("README.md", "assets") and Path(d, n).is_dir()])
+        shutil.copytree(ce.SOURCE, self.source, ignore=lambda d, names: [n for n in names if n not in ("README.md", "assets", "fonts") and Path(d, n).is_dir()])
         # The real landing page links the real explainables and shared assets, which this tree
         # leaves out, so it gets a landing page of its own. test_the_real_tree_passes checks
         # the real one.
@@ -292,6 +292,49 @@ class OtherOrigins(GateTest):
 
     def test_a_bundled_font_is_allowed(self):
         # @font-face is allowed here (the policy has font-src 'self'), with a same-origin url().
+        self.assertEqual(self.tree.failures(), [])
+
+
+class CssReferences(GateTest):
+    def css(self) -> Path:
+        return self.tree.root / "demo" / "demo.css"
+
+    def test_a_missing_relative_file_fails(self):
+        self.tree.edit(self.css(), 'url("demo.woff2")', 'url("missing.woff2")')
+        self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference missing.woff2"])
+
+    def test_a_missing_root_relative_file_fails(self):
+        self.tree.edit(self.css(), 'url("demo.woff2")', "url(/assets/nope.svg)")
+        self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference /assets/nope.svg"])
+
+    def test_a_missing_file_with_single_quotes_fails(self):
+        self.tree.edit(self.css(), 'url("demo.woff2")', "url( 'gone.woff2?v=1' )")
+        self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference gone.woff2?v=1"])
+
+    def test_an_upper_case_url_is_read(self):
+        self.tree.edit(self.css(), 'url("demo.woff2")', 'URL("missing.woff2")')
+        self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference missing.woff2"])
+
+    def test_a_path_that_climbs_out_of_the_build_fails(self):
+        # The disk holds ../pages/demo/demo.woff2 beside the build, but a browser stops at the site root.
+        self.assertTrue((self.tree.source / "demo" / "demo.woff2").exists())
+        self.tree.edit(self.css(), 'url("demo.woff2")', 'url("../../pages/demo/demo.woff2")')
+        self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference ../../pages/demo/demo.woff2"])
+
+    def test_a_page_link_that_climbs_out_of_the_build_fails(self):
+        self.tree.edit(self.page(), "</body>", '<img src="../../pages/demo/demo.woff2" alt=""></body>')
+        self.assertFails("broken internal reference ../../pages/demo/demo.woff2")
+
+    def test_a_relative_path_is_read_from_the_stylesheets_folder(self):
+        # ../demo/demo.woff2 exists only when read from demo/; from the site root it would not.
+        self.tree.edit(self.css(), 'url("demo.woff2")', 'url("../demo/demo.woff2")')
+        self.assertEqual(self.tree.failures(), [])
+
+    def test_a_fragment_only_reference_is_not_a_file(self):
+        self.tree.edit(self.css(), 'url("demo.woff2")', 'url("demo.woff2"); background: url(#mask)')
+        self.assertEqual(self.tree.failures(), [])
+
+    def test_the_fixture_reference_passes(self):
         self.assertEqual(self.tree.failures(), [])
 
 
