@@ -126,8 +126,12 @@ def check(with_socket: bool) -> int:
     ok, out = gh([f"repos/{REPO}/actions/permissions/workflow"])
     if not ok:
         drift.append(f"could not read the default Actions token setting: {out}")
-    elif json.loads(out).get("default_workflow_permissions") != "read":
-        drift.append("the default Actions token is not read-only")
+    else:
+        token = json.loads(out)
+        if token.get("default_workflow_permissions") != "read":
+            drift.append("the default Actions token is not read-only")
+        if token.get("can_approve_pull_request_reviews") is not False:
+            drift.append("Actions can approve pull requests")
     ok, out = gh([f"repos/{REPO}/branches/{BRANCH}/protection"])
     if not ok:
         drift.append(f"no branch protection on {BRANCH}")
