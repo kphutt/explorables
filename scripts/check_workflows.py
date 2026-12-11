@@ -3,7 +3,7 @@
 
     python scripts/check_workflows.py
 
-Three rules, each a failure that would otherwise show up only in a live deploy:
+Four rules, each a failure that would otherwise show up only in a live deploy:
 
 1. **No deploy names its revision.** `gcloud run services update` (or `gcloud run deploy`)
    with --tag or --revision-suffix writes the new revision's name into the service's
@@ -19,6 +19,10 @@ Three rules, each a failure that would otherwise show up only in a live deploy:
 
 3. **Every action is pinned to a full commit SHA**, never a tag or branch, which can be
    moved to other code after review. Dependabot keeps the pins current.
+
+4. **The two gitleaks pins agree.** `.pre-commit-config.yaml` pins the hook's `rev` and
+   `ci.yml` pins `GITLEAKS_VERSION`. Dependabot bumps only the `rev`, so without this a bump
+   would leave CI scanning with the old release.
 """
 
 from __future__ import annotations
@@ -39,6 +43,8 @@ NEEDS_DELETE = re.compile(
     r"|artifacts\s+(?:docker\s+images|versions|packages)\s+delete"
 )
 USES = re.compile(r"^\s*-?\s*uses:\s*(\S+)", re.M)
+HOOK_REV = re.compile(r"^\s*rev:\s*v?(\S+)\s*$", re.M)
+CI_VERSION = re.compile(r"^\s*GITLEAKS_VERSION:\s*(\S+)\s*$", re.M)
 PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 
 
@@ -72,7 +78,25 @@ def problems(repo: Path = REPO) -> list[str]:
         for ref in USES.findall(path.read_text(encoding="utf-8")):
             if not ref.startswith("./") and not PINNED.match(ref):
                 found.append(f".github/workflows/{path.name}: action {ref} is not pinned to a full commit SHA")
-    return found
+    return found + gitleaks_problems(repo)
+
+
+def gitleaks_problems(repo: Path = REPO) -> list[str]:
+    """The scanner's version, as the commit hook pins it and as CI pins it, must be one version."""
+    hook_file, ci_file = ".pre-commit-config.yaml", ".github/workflows/ci.yml"
+    hook = (repo / hook_file).read_text(encoding="utf-8") if (repo / hook_file).is_file() else ""
+    ci = (repo / ci_file).read_text(encoding="utf-8") if (repo / ci_file).is_file() else ""
+    # The hook file lists other repositories, so read the rev that follows the gitleaks one.
+    block = hook.split("gitleaks/gitleaks", 1)[1] if "gitleaks/gitleaks" in hook else ""
+    rev, version = HOOK_REV.search(block), CI_VERSION.search(ci)
+    if not rev:
+        return [f"{hook_file}: no gitleaks `rev:` pin found"]
+    if not version:
+        return [f"{ci_file}: no GITLEAKS_VERSION pin found"]
+    if rev.group(1) != version.group(1):
+        return [f"gitleaks pins differ: {hook_file} has rev {rev.group(1)} but {ci_file} has "
+                f"GITLEAKS_VERSION {version.group(1)}"]
+    return []
 
 
 def main() -> int:
@@ -83,7 +107,7 @@ def main() -> int:
             print(f"  - {f}")
         return 1
     print("Workflow check passed: no deploy names its revision, no registry command needs a delete")
-    print("permission, and every action is pinned to a commit SHA.")
+    print("permission, every action is pinned to a commit SHA, and the two gitleaks pins agree.")
     return 0
 
 
