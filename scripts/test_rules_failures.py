@@ -2,9 +2,10 @@
 
     python -m unittest discover -s scripts -p "test_*.py"
 
-Each test gives one rule one bad input and checks that the rule names it, so deleting the
-check makes the test fail. They call rules.py directly, with a small folder or a copy of the
-real server config, and need no built site.
+Each failing-input test gives one rule one bad input and checks that the rule names it, so
+deleting the check makes the test fail. Three tests (a relative load, the real config, the
+wanted redirect list) give good input and expect no failure. They call rules.py directly, with
+a small folder or a copy of the real server config, and need no built site.
 """
 
 from __future__ import annotations
