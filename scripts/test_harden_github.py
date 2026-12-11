@@ -187,6 +187,14 @@ class Check(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("the default Actions token is not read-only", out)
 
+    def test_an_unreadable_actions_token_setting_is_reported(self):
+        r = healthy()
+        r[f"{R}/actions/permissions/workflow"] = (False, "HTTP 403")
+        code, out = run_check(r)
+        self.assertEqual(code, 1)
+        self.assertIn("drift: could not read the default Actions token setting: HTTP 403", out)
+        self.assertIn("1 setting(s) differ", out)
+
     def test_missing_protection_is_reported(self):
         r = healthy()
         r[f"{R}/branches/main/protection"] = (False, "HTTP 404")

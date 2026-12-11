@@ -124,7 +124,9 @@ def check(with_socket: bool) -> int:
         if got != "enabled":
             drift.append(f"{key} is {got!r}, want 'enabled'")
     ok, out = gh([f"repos/{REPO}/actions/permissions/workflow"])
-    if ok and json.loads(out).get("default_workflow_permissions") != "read":
+    if not ok:
+        drift.append(f"could not read the default Actions token setting: {out}")
+    elif json.loads(out).get("default_workflow_permissions") != "read":
         drift.append("the default Actions token is not read-only")
     ok, out = gh([f"repos/{REPO}/branches/{BRANCH}/protection"])
     if not ok:
