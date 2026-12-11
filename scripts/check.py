@@ -225,7 +225,7 @@ def check_pages(root: Path, failures: list) -> None:
             failures.append(f"{page}: needs exactly one <meta charset>")
         if sum(1 for m in metas if m.get("name", "").lower() == "viewport") != 1:
             failures.append(f'{page}: needs exactly one <meta name="viewport">')
-        if len(re.findall(r"<main\b", html, re.I)) != 1:
+        if len(re.findall(r"<main(?=[\s/>])", re.sub(r"<!--.*?-->", "", html, flags=re.S), re.I)) != 1:
             failures.append(f"{page}: needs exactly one <main>")
         # robots, and any one crawler by name (googlebot, bingbot).
         robots = [a for a in metas if a.get("name", "").lower() == "robots" or a.get("name", "").lower().endswith("bot")]

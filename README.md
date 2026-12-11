@@ -47,6 +47,7 @@ The rules:
 | Rule | What it means |
 |---|---|
 | Findable | A `<title>`, a `<meta name="description">`, a canonical link to the page's own absolute URL, and an icon link. Only `404.html` has a `noindex` meta tag. |
+| Skeleton | One `<html>` with a non-empty `lang`, one `<meta charset>`, one `<meta name="viewport">` and exactly one `<main>`. |
 | No inline code | Scripts and styles are files. No inline `<script>` except a JSON-LD data block, and no `<style>`, `style=`, `on...=` or `javascript:` URL. |
 | One origin | Everything a page loads comes from this site by a relative URL, fonts included. |
 | No network calls | Scripts fetch nothing. The policy allows this site's `robots.txt` alone, because Lighthouse fetches it from inside the page. |

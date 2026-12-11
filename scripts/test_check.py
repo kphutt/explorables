@@ -351,6 +351,29 @@ class Skeleton(GateTest):
         self.tree.edit(self.page(), "</body>", "<main></main></body>")
         self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <main>"])
 
+    def test_a_custom_element_is_not_main(self):
+        self.tree.edit(self.page(), "<main>", "<main-nav>")
+        self.tree.edit(self.page(), "</main>", "</main-nav>")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <main>"])
+
+    def test_a_main_in_a_comment_is_not_main(self):
+        self.tree.edit(self.page(), "<main>", "<!-- <main> goes here later --><div>")
+        self.tree.edit(self.page(), "</main>", "</div>")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <main>"])
+
+    def test_a_main_in_a_comment_over_several_lines_is_not_main(self):
+        self.tree.edit(self.page(), "<main>", "<!--\n<main>\n--><div>")
+        self.tree.edit(self.page(), "</main>", "</div>")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <main>"])
+
+    def test_main_with_attributes_counts(self):
+        self.tree.edit(self.page(), "<main>", '<main id="top">')
+        self.assertEqual(self.tree.failures(), [])
+
+    def test_main_closed_with_a_slash_counts(self):
+        self.tree.edit(self.page(), "<main>", "<main/>")
+        self.assertEqual(self.tree.failures(), [])
+
     def test_the_404_page_is_held_to_it_too(self):
         self.tree.edit(self.tree.root / "404.html", "<main", "<div")
         self.tree.edit(self.tree.root / "404.html", "</main>", "</div>")
