@@ -54,7 +54,7 @@ def make_site():
 
 
 class Main(unittest.TestCase):
-    def run_main(self, site, *args, sources=(), compression="gzip", problems=None, slugs=None, methods=()):
+    def run_main(self, site, *args, sources=(), compression="gzip", problems=None, slugs=None, methods=(), certs=()):
         """Run main against `site`; returns (exit, output). `problems` stands in for the method and redirect checks."""
         def fetch(url, attempts=1):
             path = url[len(BASE):] if url.startswith(BASE) else url[len(ORIGIN):]
@@ -69,7 +69,7 @@ class Main(unittest.TestCase):
                 mock.patch.object(smoke, "method_problems", return_value=list(methods)), \
                 mock.patch.object(smoke, "source_paths", return_value=list(sources)), \
                 mock.patch.object(smoke, "redirect_problems", return_value=problems or []) as redirects, \
-                mock.patch.object(smoke, "cert_problems", return_value=[]) as certs, \
+                mock.patch.object(smoke, "cert_problems", return_value=list(certs)) as certs, \
                 contextlib.redirect_stdout(out):
             code = smoke.main()
         self.redirects, self.certs = redirects, certs
@@ -120,7 +120,7 @@ class Main(unittest.TestCase):
         site["/index.css"][1]["Content-Type"] = "text/plain"
         self.assert_fails(site, "/index.css: Content-Type 'text/plain', expected text/css")
 
-    def test_health_and_metrics_must_be_404(self):
+    def test_health_metrics_and_the_root_readme_must_be_404(self):
         for path in ("/health", "/metrics", "/README.md"):
             with self.subTest(path=path):
                 site = make_site()
@@ -255,6 +255,11 @@ class Main(unittest.TestCase):
         self.redirects.assert_called()
         self.assertFalse(self.redirects.call_args[0][4], "edge asks the live host, not a Host header")
         self.certs.assert_called_once_with([host for host, _ in smoke.REDIRECTS])
+
+    def test_a_certificate_problem_fails_the_run(self):
+        code, out = self.run_main(make_site(), "--edge", certs=["old.test: certificate expires in 3.0 days"])
+        self.assertEqual(code, 1)
+        self.assertIn("old.test: certificate expires in 3.0 days", out)
 
     def test_the_arguments_are_checked(self):
         for args in ((), (BASE, "extra"), ("--edge", BASE), ("--edge", "--local")):
