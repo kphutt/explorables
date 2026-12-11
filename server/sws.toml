@@ -81,6 +81,9 @@ etag = false
 log-remote-address = false
 log-x-real-ip = false
 log-forwarded-for = false
+# New in 3.0.0-beta.5 and off by default. On, it would read a client's traceparent header into the
+# JSON log. Written out so an environment variable cannot turn it on.
+log-trace-context = false
 # On, as by default. It adds charset=utf-8 to a text response that has none (robots.txt), and reads only the response, not the request.
 text-charset = true
 
