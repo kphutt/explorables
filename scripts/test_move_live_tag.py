@@ -60,7 +60,11 @@ class Arguments(unittest.TestCase):
                       "europe-west1-docker.pkg.dev/my-project/my-repo",
                       "-docker.pkg.dev/my-project/my-repo/my-image",
                       "europe-west1-docker.pkg.dev/my-project//my-image",
-                      "europe-west1-docker.pkg.dev/p/my-repo/my-image"):
+                      "europe-west1-docker.pkg.dev/p/my-repo/my-image",
+                      "europe-west1-docker.example.com/my-project/my-repo/my-image",
+                      "europe-west1-docker-pkg-dev/my-project/my-repo/my-image",
+                      "EUROPE-WEST1-docker.pkg.dev/my-project/my-repo/my-image",
+                      "europe-west1-docker.pkg.dev/my-project/my-repo/my-image:latest"):
             code, calls = run_main(image, DIGEST)
             self.assertIn("not an Artifact Registry image path", str(code))
             self.assertEqual(calls, [])
