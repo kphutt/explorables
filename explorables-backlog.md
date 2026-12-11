@@ -47,7 +47,6 @@ Next ID: EX-20
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
 | EX-11 | Make the review tooling find a repository by id, not name | agent | The merge tool that checks a pull request was reviewed matches on the repository name, so a rename would skip the review; it is kept in the maintainer's own tooling, outside any repository linked here. Blocks EX-12. | If its lookup matches on the repository name, change it to match on the id; if it already matches on id, record that and add the missing tests | Its tests pass, including a name match with a different id refusing and a never-onboarded repository skipping, and it finds this repository by id |
-| EX-19 | Test the checks `smoke.py` runs on every deploy | agent | `main` in `scripts/smoke.py`, which checks each candidate revision and the live site before and after a promotion, has no test, and the file is 49% covered. A check that stops failing there would let a bad revision serve. | If `python -m coverage run --include=scripts/smoke.py -m unittest scripts.test_smoke` still leaves `main` (lines 253 to 353) uncovered, add tests that run it against the test server the file's tests already use, one good response and one bad response per check | `python -m coverage report --include=scripts/smoke.py` after that run shows at least 85%, and a hand edit that removes any one check in `main` fails a test |
 
 ## Needs definition
 
