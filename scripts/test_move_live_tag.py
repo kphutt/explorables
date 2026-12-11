@@ -60,6 +60,7 @@ class Arguments(unittest.TestCase):
                       "europe-west1-docker.pkg.dev/my-project/my-repo",
                       "-docker.pkg.dev/my-project/my-repo/my-image",
                       "europe-west1-docker.pkg.dev/my-project//my-image",
+                      "europe-west1-docker.pkg.dev/my-project/My_Repo/my-image",
                       "europe-west1-docker.pkg.dev/p/my-repo/my-image",
                       "europe-west1-docker.example.com/my-project/my-repo/my-image",
                       "europe-west1-docker-pkg-dev/my-project/my-repo/my-image",
