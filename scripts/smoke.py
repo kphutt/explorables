@@ -33,8 +33,9 @@ What it checks, against BASE:
     the server at BASE carrying the old host as Host, and with --edge, a request to the live old
     host itself, answers 301 with Location <new origin><same path and query>, for / and for a
     page with a query string. The 301 must carry the catch-all rule's
-    Strict-Transport-Security, which the rule's scope = "all" sends on it. --edge also needs the old host's certificate to be valid for
-    more than 14 days. With REDIRECTS empty none of this checks anything.
+    Strict-Transport-Security, which the rule's scope = "all" sends on it. --edge also needs
+    the old host's certificate to be valid for more than 14 days. With REDIRECTS empty none of
+    this checks anything.
 
 Standard library only.
 """
