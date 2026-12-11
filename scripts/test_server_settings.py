@@ -76,7 +76,7 @@ class Settings(unittest.TestCase):
                 self.assertEqual(len(found), 1, found)
                 self.assertIn(f"{key} must be", found[0])
 
-    def test_the_tuning_keys_at_their_defaults_pass(self):
+    def test_the_tuning_keys_at_the_edges_of_their_bounds_pass(self):
         for key, value in (("max-header-size", 1), ("max-header-size", 16384), ("max-connections", 0),
                            ("ipv6-only", True)):
             with self.subTest(key=key, value=value):
