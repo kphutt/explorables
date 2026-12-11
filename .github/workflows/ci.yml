@@ -67,6 +67,8 @@ jobs:
         run: python3 scripts/check.py public | tee "${{ runner.temp }}/check.txt"
       - name: Check the workflows
         run: python3 scripts/check_workflows.py
+      - name: Check the backlog
+        run: python3 scripts/check_backlog.py explorables EX
       - name: Unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py"
       # The check output carries the diagnosis: which page, which inline code or which
