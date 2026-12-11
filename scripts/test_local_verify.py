@@ -67,17 +67,18 @@ class Main(unittest.TestCase):
             ["scripts/build.py"],
             ["scripts/check.py", "public"],
             ["scripts/check_workflows.py"],
+            ["scripts/check_backlog.py", "explorables", "EX"],
             ["-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"],
         ])
         self.assertTrue(all(cmd[0] == sys.executable for cmd, _ in ran))
         self.assertEqual([label for _, label in ran],
-                         ["build failed", "build check failed", "workflow check failed", "unit tests failed"])
+                         ["build failed", "build check failed", "workflow check failed", "backlog check failed", "unit tests failed"])
         self.assertIn("(no smoke test: pass --smoke URL)", out)
 
     def test_smoke_adds_the_local_smoke_test_last(self):
         result, ran, out = main_with(["--smoke", "http://127.0.0.1:8080"])
         self.assertEqual(result, 0)
-        self.assertEqual(len(ran), 5)
+        self.assertEqual(len(ran), 6)
         self.assertEqual(ran[-1][0][1:], ["scripts/smoke.py", "http://127.0.0.1:8080", "--local"])
         self.assertEqual(ran[-1][1], "smoke test failed")
         self.assertIn("and its smoke test", out)
