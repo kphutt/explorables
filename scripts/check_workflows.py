@@ -3,7 +3,7 @@
 
     python scripts/check_workflows.py
 
-Four rules, each a failure that would otherwise show up only in a live deploy:
+Four rules, each a failure that would otherwise go unnoticed until it bit:
 
 1. **No deploy names its revision.** `gcloud run services update` (or `gcloud run deploy`)
    with --tag or --revision-suffix writes the new revision's name into the service's
@@ -43,6 +43,7 @@ NEEDS_DELETE = re.compile(
     r"|artifacts\s+(?:docker\s+images|versions|packages)\s+delete"
 )
 USES = re.compile(r"^\s*-?\s*uses:\s*(\S+)", re.M)
+REPO_LINE = re.compile(r"^\s*-?\s*repo:")
 HOOK_REV = re.compile(r"^\s*rev:\s*v?([^\s#]+)\s*(?:#.*)?$", re.M)
 CI_VERSION = re.compile(r"^\s*GITLEAKS_VERSION:\s*([^\s#]+)\s*(?:#.*)?$", re.M)
 PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
@@ -86,9 +87,15 @@ def gitleaks_problems(repo: Path = REPO) -> list[str]:
     hook_file, ci_file = ".pre-commit-config.yaml", ".github/workflows/ci.yml"
     hook = (repo / hook_file).read_text(encoding="utf-8") if (repo / hook_file).is_file() else ""
     ci = (repo / ci_file).read_text(encoding="utf-8") if (repo / ci_file).is_file() else ""
-    # The hook file lists other repositories, so read the rev that follows the gitleaks one.
-    block = hook.split("gitleaks/gitleaks", 1)[1] if "gitleaks/gitleaks" in hook else ""
-    rev, version = HOOK_REV.search(block), CI_VERSION.search(ci)
+    # The hook file lists other repositories: read the rev of the gitleaks entry only, from
+    # its `repo:` line to the next one. A comment never matches either pattern.
+    block, inside = [], False
+    for line in hook.splitlines():
+        if REPO_LINE.match(line):
+            inside = "gitleaks/gitleaks" in line
+        elif inside:
+            block.append(line)
+    rev, version = HOOK_REV.search("\n".join(block)), CI_VERSION.search(ci)
     if not rev:
         return [f"{hook_file}: no gitleaks `rev:` pin found"]
     if not version:
