@@ -351,6 +351,18 @@ class Skeleton(GateTest):
         self.tree.edit(self.page(), "</body>", "<main></main></body>")
         self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <main>"])
 
+    def test_a_charset_in_a_comment_is_not_a_charset(self):
+        self.tree.edit(self.page(), '<meta charset="utf-8">', '<!-- <meta charset="utf-8"> -->')
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <meta charset>"])
+
+    def test_a_viewport_in_a_comment_is_not_a_viewport(self):
+        self.tree.edit(self.page(), '<meta name="viewport" content="width=device-width, initial-scale=1">', '<!-- <meta name="viewport" content="x"> -->')
+        self.assertEqual(self.tree.failures(), ['demo/index.html: needs exactly one <meta name="viewport">'])
+
+    def test_an_html_tag_in_a_comment_is_not_the_html_tag(self):
+        self.tree.edit(self.page(), '<html lang="en">', '<!-- <html lang="en"> -->')
+        self.assertEqual(self.tree.failures(), ["demo/index.html: <html> needs a non-empty lang"])
+
     def test_a_custom_element_is_not_main(self):
         self.tree.edit(self.page(), "<main>", "<main-nav>")
         self.tree.edit(self.page(), "</main>", "</main-nav>")
