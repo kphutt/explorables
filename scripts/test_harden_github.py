@@ -82,7 +82,7 @@ class Settings(unittest.TestCase):
         self.assertEqual(without, ["ci"])
         self.assertEqual(with_, ["ci", *harden_github.SOCKET_CHECKS])
 
-    def test_calls_cover_each_endpoint_once_with_a_method(self):
+    def test_calls_cover_the_endpoints_each_with_a_method(self):
         found = harden_github.calls(False)
         self.assertEqual(len(found), 11)
         for label, api, body in found:
@@ -206,6 +206,12 @@ class Check(unittest.TestCase):
         r[f"{R}/branches/main/protection"] = (True, good_protection(both))
         self.assertEqual(run_check(r, with_socket=True)[0], 0)
         self.assertEqual(run_check(r, with_socket=False)[0], 1)
+
+    def test_the_order_github_lists_the_checks_in_is_not_drift(self):
+        r = healthy()
+        r[f"{R}/branches/main/protection"] = (
+            True, good_protection(list(reversed(["ci", *harden_github.SOCKET_CHECKS]))))
+        self.assertEqual(run_check(r, with_socket=True)[0], 0)
 
     def test_each_protection_switch_is_reported_when_off(self):
         for key in ("enforce_admins", "required_conversation_resolution", "required_linear_history"):
