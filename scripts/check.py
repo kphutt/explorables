@@ -217,6 +217,16 @@ def check_pages(root: Path, failures: list) -> None:
         # it points is held to the broken-reference check below.
         if not any("icon" in a.get("rel", "").lower().split() and a.get("href") for a in links):
             failures.append(f'{page}: no <link rel="icon" href=...>, so the browser would ask for /favicon.ico')
+        # The parts every page needs to read right on a phone and to a screen reader.
+        tags = re.findall(r"<html\b[^>]*>", html, re.I)
+        if len(tags) != 1 or not attributes(tags[0]).get("lang", "").strip():
+            failures.append(f"{page}: <html> needs a non-empty lang")
+        if sum(1 for m in metas if "charset" in m) != 1:
+            failures.append(f"{page}: needs exactly one <meta charset>")
+        if sum(1 for m in metas if m.get("name", "").lower() == "viewport") != 1:
+            failures.append(f'{page}: needs exactly one <meta name="viewport">')
+        if len(re.findall(r"<main\b", html, re.I)) != 1:
+            failures.append(f"{page}: needs exactly one <main>")
         # robots, and any one crawler by name (googlebot, bingbot).
         robots = [a for a in metas if a.get("name", "").lower() == "robots" or a.get("name", "").lower().endswith("bot")]
         says_noindex = any(hides(a.get("content", "")) for a in robots)

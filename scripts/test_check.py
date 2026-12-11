@@ -24,6 +24,7 @@ PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demo</title>
 <meta name="description" content="A demo explainable.">
 <link rel="canonical" href="https://explainables.kphutt.com/demo/">
@@ -31,8 +32,10 @@ PAGE = """<!doctype html>
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
+<main>
 <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"></circle></svg>
 <button type="button" id="toggle">Toggle</button>
+</main>
 <script type="module" src="demo.js"></script>
 </body>
 </html>
@@ -42,6 +45,7 @@ LANDING = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explainables</title>
 <meta name="description" content="The landing page.">
 <link rel="canonical" href="https://explainables.kphutt.com/">
@@ -293,6 +297,64 @@ class OtherOrigins(GateTest):
     def test_a_bundled_font_is_allowed(self):
         # @font-face is allowed here (the policy has font-src 'self'), with a same-origin url().
         self.assertEqual(self.tree.failures(), [])
+
+
+class Skeleton(GateTest):
+    """Each part a page needs to work on a phone and with a screen reader, removed one at a time."""
+
+    def test_the_fixture_has_every_part(self):
+        self.assertEqual(self.tree.failures(), [])
+
+    def test_no_lang(self):
+        self.tree.edit(self.page(), '<html lang="en">', "<html>")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: <html> needs a non-empty lang"])
+
+    def test_an_empty_lang(self):
+        self.tree.edit(self.page(), '<html lang="en">', '<html lang=" ">')
+        self.assertEqual(self.tree.failures(), ["demo/index.html: <html> needs a non-empty lang"])
+
+    def test_no_html_tag(self):
+        self.tree.edit(self.page(), '<html lang="en">', "")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: <html> needs a non-empty lang"])
+
+    def test_two_html_tags(self):
+        self.tree.edit(self.page(), "</body>", '</body><html lang="en">')
+        self.assertEqual(self.tree.failures(), ["demo/index.html: <html> needs a non-empty lang"])
+
+    def test_upper_case_tags_count(self):
+        self.tree.edit(self.page(), '<html lang="en">', '<HTML LANG="en">')
+        self.tree.edit(self.page(), "<main>", "<MAIN>")
+        self.assertEqual(self.tree.failures(), [])
+
+    def test_no_charset(self):
+        self.tree.edit(self.page(), '<meta charset="utf-8">\n', "")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <meta charset>"])
+
+    def test_two_charsets(self):
+        self.tree.edit(self.page(), '<meta charset="utf-8">', '<meta charset="utf-8"><meta charset="utf-8">')
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <meta charset>"])
+
+    def test_no_viewport(self):
+        self.tree.edit(self.page(), '<meta name="viewport" content="width=device-width, initial-scale=1">\n', "")
+        self.assertEqual(self.tree.failures(), ['demo/index.html: needs exactly one <meta name="viewport">'])
+
+    def test_two_viewports(self):
+        self.tree.edit(self.page(), '<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="a"><meta name="viewport" content="b">')
+        self.assertEqual(self.tree.failures(), ['demo/index.html: needs exactly one <meta name="viewport">'])
+
+    def test_no_main(self):
+        self.tree.edit(self.page(), "<main>", "<div>")
+        self.tree.edit(self.page(), "</main>", "</div>")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <main>"])
+
+    def test_two_mains(self):
+        self.tree.edit(self.page(), "</body>", "<main></main></body>")
+        self.assertEqual(self.tree.failures(), ["demo/index.html: needs exactly one <main>"])
+
+    def test_the_404_page_is_held_to_it_too(self):
+        self.tree.edit(self.tree.root / "404.html", "<main", "<div")
+        self.tree.edit(self.tree.root / "404.html", "</main>", "</div>")
+        self.assertEqual(self.tree.failures(), ["404.html: needs exactly one <main>"])
 
 
 class CssReferences(GateTest):
