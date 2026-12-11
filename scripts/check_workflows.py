@@ -43,8 +43,8 @@ NEEDS_DELETE = re.compile(
     r"|artifacts\s+(?:docker\s+images|versions|packages)\s+delete"
 )
 USES = re.compile(r"^\s*-?\s*uses:\s*(\S+)", re.M)
-HOOK_REV = re.compile(r"^\s*rev:\s*v?(\S+)\s*$", re.M)
-CI_VERSION = re.compile(r"^\s*GITLEAKS_VERSION:\s*(\S+)\s*$", re.M)
+HOOK_REV = re.compile(r"^\s*rev:\s*v?([^\s#]+)\s*(?:#.*)?$", re.M)
+CI_VERSION = re.compile(r"^\s*GITLEAKS_VERSION:\s*([^\s#]+)\s*(?:#.*)?$", re.M)
 PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 
 

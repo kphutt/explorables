@@ -165,6 +165,16 @@ class Gitleaks(Fixture):
         self.write(".pre-commit-config.yaml", hook("v8.30.1").replace("v1.0.0", "v9.9.9"))
         self.assertEqual(self.problems(), [])
 
+    def test_a_trailing_comment_does_not_hide_the_pin(self):
+        later = "  - repo: https://github.com/other/later\n    rev: v8.30.1\n"
+        self.write(".pre-commit-config.yaml", hook("v8.30.2  # bumped").replace("    hooks:", "    hooks:", 1) + later)
+        self.assertEqual(len(self.problems()), 1)
+        self.assertIn("rev 8.30.2 but", self.problems()[0])
+
+    def test_a_trailing_comment_on_the_ci_pin_is_ignored(self):
+        (self.repo / ".github/workflows/ci.yml").write_text("GITLEAKS_VERSION: 8.30.1  # pinned\n", encoding="utf-8")
+        self.assertEqual(self.problems(), [])
+
     def test_a_missing_hook_pin_fails(self):
         self.write(".pre-commit-config.yaml", "repos: []\n")
         self.assertEqual(self.problems(), [".pre-commit-config.yaml: no gitleaks `rev:` pin found"])
