@@ -1,12 +1,12 @@
 # The explainables container: static-web-server plus the checked pages, nothing else.
 #
 # CI copies pages/ into public/ without its READMEs or readable sources, adds the generated
-# robots.txt and sitemap.xml, runs scripts/check.py on that exact output, then copies it in
+# robots.txt, sitemap.xml and llms.txt, runs scripts/check.py on that exact output, then copies it in
 # here. Build it the same way locally:
 #
 #     python scripts/build.py && python scripts/check.py public
 #     docker build -t explorables . && docker run --rm -p 8080:8080 --read-only explorables
-#     python scripts/smoke.py http://127.0.0.1:8080
+#     python scripts/smoke.py http://127.0.0.1:8080 --local
 #
 # Pinned by version and digest, which scripts/check.py requires. It is the same image
 # kphutt.com is served from; Dependabot proposes updates here, and each one gets the same
