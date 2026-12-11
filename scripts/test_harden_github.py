@@ -52,7 +52,7 @@ def run_check(responses, with_socket=False):
 def healthy():
     return {
         R: (True, good_repo()),
-        f"{R}/actions/permissions/workflow": (True, {"default_workflow_permissions": "read"}),
+        f"{R}/actions/permissions/workflow": (True, {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": False}),
         f"{R}/branches/main/protection": (True, good_protection()),
     }
 
@@ -186,6 +186,22 @@ class Check(unittest.TestCase):
         code, out = run_check(r)
         self.assertEqual(code, 1)
         self.assertIn("the default Actions token is not read-only", out)
+
+    def test_an_unreadable_actions_token_setting_is_reported(self):
+        r = healthy()
+        r[f"{R}/actions/permissions/workflow"] = (False, "HTTP 403")
+        code, out = run_check(r)
+        self.assertEqual(code, 1)
+        self.assertIn("drift: could not read the default Actions token setting: HTTP 403", out)
+        self.assertIn("1 setting(s) differ", out)
+
+    def test_actions_that_can_approve_pull_requests_are_reported(self):
+        for value in (True, None):
+            r = healthy()
+            r[f"{R}/actions/permissions/workflow"] = (True, {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": value})
+            code, out = run_check(r)
+            self.assertEqual(code, 1, value)
+            self.assertIn("drift: Actions can approve pull requests", out)
 
     def test_missing_protection_is_reported(self):
         r = healthy()
