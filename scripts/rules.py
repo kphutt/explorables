@@ -312,6 +312,7 @@ SERVER_FEATURES_OFF = {
     "log-remote-address": False,
     "log-x-real-ip": False,
     "log-forwarded-for": False,
+    "log-trace-context": False,
 }
 
 # Every other [general] key a config may hold. A key in neither list fails: v3 ignores a
@@ -321,6 +322,8 @@ SERVER_KEYS_ALLOWED = {
     "host", "port", "root", "log-level", "page404", "security-headers", "cache-control-headers",
     "compression", "include-hidden", "redirect-trailing-slash", "index-files", "idle-timeout",
     "text-charset",
+    # New in 3.0.0-beta.5 and tuning, not features. They may be written out, never required.
+    "max-header-size", "max-connections", "ipv6-only",
 }
 
 

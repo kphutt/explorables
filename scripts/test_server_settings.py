@@ -41,6 +41,7 @@ ON = {
     "log-remote-address": True,
     "log-x-real-ip": True,
     "log-forwarded-for": True,
+    "log-trace-context": True,
 }
 
 NAME = "server/sws.toml"
@@ -59,6 +60,11 @@ class Settings(unittest.TestCase):
 
     def problems(self, parsed=None, redirects=()) -> list:
         return rules.server_settings_problems(NAME, parsed or self.parsed, redirects)
+
+    def test_beta5_tuning_keys_may_be_written_out_but_are_not_required(self):
+        for key, value in (("max-header-size", 16384), ("max-connections", 0), ("ipv6-only", False)):
+            with self.subTest(key=key):
+                self.assertEqual(self.changed(key, value), [])
 
     def changed(self, key, value=None, remove=False) -> list:
         parsed = copy.deepcopy(self.parsed)
