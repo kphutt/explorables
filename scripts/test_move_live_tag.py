@@ -54,7 +54,10 @@ class Arguments(unittest.TestCase):
             self.assertEqual(calls, [])
 
     def test_an_image_that_is_not_an_artifact_registry_path_is_refused(self):
-        for image in ("gcr.io/p/r/i", "europe-west1-docker.pkg.dev/p/r", "docker.pkg.dev/p/r/i"):
+        for image in ("gcr.io/p/r/i", "europe-west1-docker.pkg.dev/p/r", "docker.pkg.dev/p/r/i",
+                      "gcr.io/my-project/my-repo/my-image",
+                      "docker.pkg.dev/my-project/my-repo/my-image",
+                      "europe-west1-docker.pkg.dev/my-project/my-repo"):
             code, calls = run_main(image, DIGEST)
             self.assertIn("not an Artifact Registry image path", str(code))
             self.assertEqual(calls, [])
