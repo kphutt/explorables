@@ -25,4 +25,6 @@ What git can't show: facts, and dated decisions, that are not a how-to (those go
 
 2026-12-11. Decision: a hand mutation of each changed line stands in for a mutation tool on this repository's Python. Data: no Python mutation tool is installed or pinned here (`git grep -nEi 'mutmut|cosmic-ray|mutatest' -- ':!explorables-notes.md'` finds none), and the maintainer's own tooling has not yet chosen one. Cost accepted: each run is a hand-written list of single edits, so it is slower and covers less than a tool. Revisit: when the maintainer's tooling picks a Python mutation tool; use it through one committed command from then on.
 
+2026-12-11. Decision: `scripts/measure_idle_cpu.py` stays, and has tests. Data: `AGENTS.md` and `pages/assets/README.md` name it as the way to re-check what a card animation costs an idle browser, and `git grep measure_idle_cpu` finds no other use; removing it would leave the README's own advice with no tool behind it. Cost accepted: one more test file to keep, about a quarter of a second in the unit run. Revisit: if the animations are removed from the landing page.
+
 2026-12-10. Deferred: reviewing the old name's redirect (EX-8). Reopens: 2027-12, as `docs/decisions/0004-rename-to-explainables.md` says. Collect: whether the live smoke check's 301 still passes and whether Cloud Run request logs for the old host show inbound traffic.
