@@ -312,6 +312,7 @@ SERVER_FEATURES_OFF = {
     "log-remote-address": False,
     "log-x-real-ip": False,
     "log-forwarded-for": False,
+    "log-trace-context": False,
 }
 
 # Every other [general] key a config may hold. A key in neither list fails: v3 ignores a
@@ -321,6 +322,8 @@ SERVER_KEYS_ALLOWED = {
     "host", "port", "root", "log-level", "page404", "security-headers", "cache-control-headers",
     "compression", "include-hidden", "redirect-trailing-slash", "index-files", "idle-timeout",
     "text-charset",
+    # New in 3.0.0-beta.5 and tuning, not features. They may be written out, never required.
+    "max-header-size", "max-connections", "ipv6-only",
 }
 
 
@@ -351,6 +354,18 @@ def server_settings_problems(name: str, config: dict, redirects: tuple = ()) -> 
     timeout = general.get("idle-timeout")
     if type(timeout) is not int or timeout < 1:
         problems.append(f"{name}: idle-timeout must be set to a whole number of seconds, at least 1, got {timeout!r}")
+    # Tuning keys may be written out, but only at values that cannot loosen or throttle the
+    # server: the header limit from 1 to its default of 16384, no cap on connections (the
+    # default, 0), and ipv6-only a boolean.
+    size = general.get("max-header-size", 16384)
+    if type(size) is not int or not 1 <= size <= 16384:
+        problems.append(f"{name}: max-header-size must be a whole number from 1 to 16384, got {size!r}")
+    connections = general.get("max-connections", 0)
+    if type(connections) is not int or connections != 0:
+        problems.append(f"{name}: max-connections must be 0 (no cap), got {connections!r}")
+    ipv6_only = general.get("ipv6-only", False)
+    if type(ipv6_only) is not bool:
+        problems.append(f"{name}: ipv6-only must be true or false, got {ipv6_only!r}")
     advanced = config.get("advanced") or {}
     expected_tables = {"headers"} | ({"redirects"} if redirects else set())
     for table in advanced:
