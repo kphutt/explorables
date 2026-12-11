@@ -27,7 +27,7 @@ Next ID: EX-17
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| EX-6 | Move static-web-server to 3.0.0-beta.5 | agent | The image is on 3.0.0-beta.2, the first release that fixes advisory GHSA-2fch-9x9r-mxmv. Later betas add hardening for hidden files, OPTIONS requests and basic auth. | Pull request #17 carries `Closes: EX-6`; merge it when its checks pass and its review threads are resolved | The `Dockerfile` pins 3.0.0-beta.5 by version and digest (the image's content hash), and `python scripts/local_verify.py` and the CI container smoke test pass |
+| | Nothing in progress | | | | |
 
 ## Blocked
 
