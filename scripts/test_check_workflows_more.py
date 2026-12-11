@@ -76,7 +76,7 @@ class Revision(Fixture):
         self.assertEqual(self.flagged("  # gcloud run deploy s --tag=x"), [])
 
     def test_a_shell_continuation_is_folded_into_one_line(self):
-        self.write(".github/workflows/ci.yml", "gcloud run deploy s \\n  --no-traffic \\n  --tag=x\n")
+        self.write(".github/workflows/ci.yml", "gcloud run deploy s \\\n  --no-traffic \\\n  --tag=x\n")
         self.assertEqual(len(self.problems()), 1)
 
 
