@@ -23,10 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure_idle_cpu as m  # noqa: E402
 
 
-def frame(payload: bytes, fin: bool = True) -> bytes:
-    """A server-to-client frame: unmasked, with the length encoded the way the protocol says."""
+def frame(payload: bytes) -> bytes:
+    """A final server-to-client text frame: unmasked, with the length encoded the way the protocol says."""
     n = len(payload)
-    head = bytes([(0x80 if fin else 0) | (1 if fin else 0)])
+    head = bytes([0x81])
     if n < 126:
         head += bytes([n])
     elif n < 65536:
@@ -65,7 +65,7 @@ class Server:
         return f"ws://127.0.0.1:{self.port}/devtools/page/1"
 
     def read_frame(conn):
-        """Read one client frame; return (second header byte, decoded JSON)."""
+        """Read one client frame; return (first header byte, second header byte, decoded JSON)."""
         def take(n):
             data = b""
             while len(data) < n:
@@ -205,8 +205,18 @@ class WebSocketClient(unittest.TestCase):
         self.assertTrue(ws.wait_for("Page.loadEventFired", 0))
 
     def test_wait_for_reads_the_wire_until_the_event_comes(self):
-        server, ws = connect(lambda conn: conn.sendall(frame(b'{"method": "Other"}') + frame(b'{"method": "Wanted"}')))
-        self.assertTrue(ws.wait_for("Wanted", 5))
+        # the server keeps the connection open, as a live browser does, so a client that
+        # stopped reading the bytes it already holds would wait out the whole timeout
+        release = threading.Event()
+
+        def script(conn):
+            conn.sendall(frame(b'{"method": "Other"}') + frame(b'{"method": "Wanted"}'))
+            release.wait(5)
+        server, ws = connect(script)
+        try:
+            self.assertTrue(ws.wait_for("Wanted", 5))
+        finally:
+            release.set()
         self.assertEqual([e["method"] for e in ws.events], ["Other", "Wanted"])
 
     def test_wait_for_gives_up_after_the_timeout(self):
