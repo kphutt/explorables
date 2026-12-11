@@ -92,9 +92,12 @@ text-charset = true
 # Headers are applied in order, and a later match replaces an earlier value, so the
 # catch-all comes first and the narrower Cache-Control rule after it.
 
-# Every response, including the 404 page.
+# Every response, including the 404 page. scope = "all" (new in 3.0.0-beta.5) also puts these
+# headers on the responses the server sends before it reaches a file: the old name's 301 and
+# the 405 for a refused method. The default scope, "files", leaves them off those.
 [[advanced.headers]]
 source = "**"
+scope = "all"
 [advanced.headers.headers]
 # kphutt.com's policy, with these changes: script-src 'self' so a page can run its own script
 # files, font-src 'self' for bundled fonts, and Trusted Types with no policy allowed
@@ -153,8 +156,8 @@ headers.Cache-Control = "public, max-age=2592000"
 # The site's old name. Every path on it answers 301 to the same path on the new name, and the
 # server appends the request's query string, so old links and bookmarks keep working
 # (docs/decisions/0004-rename-to-explainables.md). The rule matches the Host header, so the
-# new name and the service's run.app URL serve the pages as usual. A redirect carries none of
-# the headers above, which is fine: it has no body. scripts/check.py holds this table to
+# new name and the service's run.app URL serve the pages as usual. The 301 carries the
+# catch-all headers above (scope = "all"), HSTS included. scripts/check.py holds this table to
 # exactly REDIRECTS in scripts/build.py, and scripts/smoke.py checks the 301 locally and live.
 [[advanced.redirects]]
 host = "explorables.kphutt.com"

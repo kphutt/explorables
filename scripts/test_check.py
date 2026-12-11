@@ -553,11 +553,11 @@ class Layout(GateTest):
         self.assertFails("broken internal reference")
 
     def test_base_image_without_a_digest(self):
-        self.tree.edit(self.tree.dockerfile, "3.0.0-beta.2@sha256:", "3.0.0-beta.2 # sha256:")
+        self.tree.edit(self.tree.dockerfile, "3.0.0-beta.5@sha256:", "3.0.0-beta.5 # sha256:")
         self.assertFails("pinned by version and digest")
 
     def test_base_image_without_a_version(self):
-        self.tree.edit(self.tree.dockerfile, "static-web-server:3.0.0-beta.2@", "static-web-server@")
+        self.tree.edit(self.tree.dockerfile, "static-web-server:3.0.0-beta.5@", "static-web-server@")
         self.assertFails("pinned by version and digest")
 
     def test_another_base_image(self):
