@@ -39,6 +39,8 @@ changes later, once nothing that deploys or reviews it depends on the name.
 - A 301 from this server image carries none of the custom headers. It has no body, Google's
   front end already sends http:// to https://, and browsers keep the HSTS pin they hold for
   the old name, so nothing is exposed.
+  Update with server 3.0.0-beta.5: the catch-all header rule has `scope = "all"`, so the 301
+  now carries the same headers, HSTS included, and `scripts/smoke.py` requires it.
 - The deploy candidate's run.app URL cannot test the Host rule, because Google's front end
   routes by Host. The local container in CI can, with a Host header.
 - Rolling back is a revert pull request, which deploys forward through the full gate. The
