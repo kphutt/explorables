@@ -25,7 +25,7 @@ class WorkflowCheck(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self._tmp.name)
-        for name in cw.DEPLOY_FILES:
+        for name in [*cw.DEPLOY_FILES, ".pre-commit-config.yaml"]:
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(cw.REPO / name, self.repo / name)
 

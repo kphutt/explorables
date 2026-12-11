@@ -15,6 +15,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_workflows as cw  # noqa: E402
 
 PIN = "actions/checkout@" + "a" * 40
+CI_PIN = "\n  env:\n    GITLEAKS_VERSION: 8.30.1\n"
+
+
+def hook(rev):
+    return ("repos:\n  - repo: https://github.com/other/tool\n    rev: v1.0.0\n"
+            "  - repo: https://github.com/gitleaks/gitleaks\n    # a comment\n"
+            f"    rev: {rev}\n    hooks:\n      - id: gitleaks\n")
 
 
 class Fixture(unittest.TestCase):
@@ -25,11 +32,15 @@ class Fixture(unittest.TestCase):
         (self.repo / "scripts").mkdir()
         for name in cw.DEPLOY_FILES:
             (self.repo / name).write_text("", encoding="utf-8")
+        self.write(".github/workflows/ci.yml", "")
+        self.write(".pre-commit-config.yaml", hook("v8.30.1"))
 
     def tearDown(self):
         self._tmp.cleanup()
 
     def write(self, name, text):
+        if name == ".github/workflows/ci.yml":
+            text += CI_PIN  # every ci.yml here carries the pin, so only the tests about it differ
         (self.repo / name).write_text(text, encoding="utf-8")
 
     def problems(self):
@@ -134,6 +145,59 @@ class Pins(Fixture):
         self.write(".github/workflows/a.yaml", "- uses: x/y@v1\n")
         self.write(".github/workflows/b.yml", "- uses: x/z@v1\n")
         self.assertEqual(len(self.problems()), 2)
+
+
+class Gitleaks(Fixture):
+    def test_matching_pins_pass(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_a_newer_hook_rev_fails_and_names_both_pins(self):
+        self.write(".pre-commit-config.yaml", hook("v8.30.2"))
+        self.assertEqual(self.problems(), ["gitleaks pins differ: .pre-commit-config.yaml has rev 8.30.2 "
+                                           "but .github/workflows/ci.yml has GITLEAKS_VERSION 8.30.1"])
+
+    def test_a_newer_ci_version_fails(self):
+        (self.repo / ".github/workflows/ci.yml").write_text("GITLEAKS_VERSION: 8.31.0\n", encoding="utf-8")
+        self.assertEqual(len(self.problems()), 1)
+        self.assertIn("rev 8.30.1 but", self.problems()[0])
+
+    def test_another_repository_rev_is_not_read(self):
+        self.write(".pre-commit-config.yaml", hook("v8.30.1").replace("v1.0.0", "v9.9.9"))
+        self.assertEqual(self.problems(), [])
+
+    def test_a_trailing_comment_does_not_hide_the_pin(self):
+        later = "  - repo: https://github.com/other/later\n    rev: v8.30.1\n"
+        self.write(".pre-commit-config.yaml", hook("v8.30.2  # bumped") + later)
+        self.assertEqual(len(self.problems()), 1)
+        self.assertIn("rev 8.30.2 but", self.problems()[0])
+
+    def test_a_trailing_comment_on_the_ci_pin_is_ignored(self):
+        (self.repo / ".github/workflows/ci.yml").write_text("GITLEAKS_VERSION: 8.30.1  # pinned\n", encoding="utf-8")
+        self.assertEqual(self.problems(), [])
+
+    def test_a_comment_naming_gitleaks_does_not_pick_another_entry(self):
+        text = ("# the hook comes from https://github.com/gitleaks/gitleaks\n"
+                "repos:\n  - repo: https://github.com/other/tool\n    rev: v8.30.1\n"
+                "  - repo: https://github.com/gitleaks/gitleaks\n    rev: v8.30.2\n")
+        self.write(".pre-commit-config.yaml", text)
+        self.assertEqual(len(self.problems()), 1)
+        self.assertIn("rev 8.30.2 but", self.problems()[0])
+
+    def test_a_missing_hook_pin_fails(self):
+        self.write(".pre-commit-config.yaml", "repos: []\n")
+        self.assertEqual(self.problems(), [".pre-commit-config.yaml: no gitleaks `rev:` pin found"])
+
+    def test_a_missing_hook_file_fails(self):
+        (self.repo / ".pre-commit-config.yaml").unlink()
+        self.assertEqual(self.problems(), [".pre-commit-config.yaml: no gitleaks `rev:` pin found"])
+
+    def test_a_missing_ci_pin_fails(self):
+        (self.repo / ".github/workflows/ci.yml").write_text("", encoding="utf-8")
+        self.assertEqual(self.problems(), [".github/workflows/ci.yml: no GITLEAKS_VERSION pin found"])
+
+    def test_the_pins_in_this_repository_agree(self):
+        self.assertEqual(cw.gitleaks_problems(), [])
+        self.assertEqual(cw.problems(), [])
 
 
 class Main(unittest.TestCase):
