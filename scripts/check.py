@@ -254,6 +254,16 @@ def check_pages(root: Path, failures: list) -> None:
             if target is not None and not target.exists():
                 failures.append(f"{page}: broken internal reference {ref}")
 
+    # A stylesheet's url() is resolved from the stylesheet's own folder. The server answers
+    # a missing font or image with the 404 page, so a broken one is a silent fallback.
+    for path in sorted(root.rglob("*.css")):
+        css = path.read_text(encoding="utf-8", errors="replace")
+        page = path.relative_to(root).as_posix()
+        for ref in re.findall(r"url\(\s*['\"]?([^'\")]+)", css, re.I):
+            target = rules.resolve_ref(ref, ORIGIN, root, path)
+            if target is not None and not target.exists():
+                failures.append(f"{page}: broken internal reference {ref}")
+
     # Script modules can load other modules. Each specifier must stay on this origin.
     imports = re.compile(
         r"""(?:\bimport\s*\(\s*|\bimport\s+(?:[^'";]*?\s+from\s+)?|\bexport\s+[^'";]*?\s+from\s+)["']([^"']+)["']"""
