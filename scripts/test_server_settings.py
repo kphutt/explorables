@@ -66,6 +66,22 @@ class Settings(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertEqual(self.changed(key, value), [])
 
+    def test_beta5_tuning_keys_with_a_loosening_value_fail(self):
+        for key, value in (("max-header-size", 16385), ("max-header-size", 1073741824), ("max-header-size", 0),
+                           ("max-header-size", "big"), ("max-header-size", True), ("max-header-size", 1.5),
+                           ("max-connections", 1), ("max-connections", -1), ("max-connections", "0"),
+                           ("max-connections", False), ("ipv6-only", "yes"), ("ipv6-only", 1)):
+            with self.subTest(key=key, value=value):
+                found = self.changed(key, value)
+                self.assertEqual(len(found), 1, found)
+                self.assertIn(f"{key} must be", found[0])
+
+    def test_the_tuning_keys_at_their_defaults_pass(self):
+        for key, value in (("max-header-size", 1), ("max-header-size", 16384), ("max-connections", 0),
+                           ("ipv6-only", True)):
+            with self.subTest(key=key, value=value):
+                self.assertEqual(self.changed(key, value), [])
+
     def changed(self, key, value=None, remove=False) -> list:
         parsed = copy.deepcopy(self.parsed)
         if remove:
