@@ -311,6 +311,20 @@ class CssReferences(GateTest):
         self.tree.edit(self.css(), 'url("demo.woff2")', "url( 'gone.woff2?v=1' )")
         self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference gone.woff2?v=1"])
 
+    def test_an_upper_case_url_is_read(self):
+        self.tree.edit(self.css(), 'url("demo.woff2")', 'URL("missing.woff2")')
+        self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference missing.woff2"])
+
+    def test_a_path_that_climbs_out_of_the_build_fails(self):
+        # The disk holds ../pages/demo/demo.woff2 beside the build, but a browser stops at the site root.
+        self.assertTrue((self.tree.source / "demo" / "demo.woff2").exists())
+        self.tree.edit(self.css(), 'url("demo.woff2")', 'url("../../pages/demo/demo.woff2")')
+        self.assertEqual(self.tree.failures(), ["demo/demo.css: broken internal reference ../../pages/demo/demo.woff2"])
+
+    def test_a_page_link_that_climbs_out_of_the_build_fails(self):
+        self.tree.edit(self.page(), "</body>", '<img src="../../pages/demo/demo.woff2" alt=""></body>')
+        self.assertFails("broken internal reference ../../pages/demo/demo.woff2")
+
     def test_a_relative_path_is_read_from_the_stylesheets_folder(self):
         # ../demo/demo.woff2 exists only when read from demo/; from the site root it would not.
         self.tree.edit(self.css(), 'url("demo.woff2")', 'url("../demo/demo.woff2")')
