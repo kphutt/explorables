@@ -91,13 +91,15 @@ class Main(unittest.TestCase):
             if len(ran) == 2:
                 raise SystemExit(1)
 
-        with mock.patch.object(local_verify, "run", fake_run),                 mock.patch.object(sys, "argv", ["local_verify.py"]),                 contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(local_verify, "run", fake_run), \
+                mock.patch.object(sys, "argv", ["local_verify.py"]), \
+                contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(SystemExit):
                 local_verify.main()
         self.assertEqual(ran, ["build failed", "build check failed"])
 
     def test_other_arguments_exit_with_the_usage(self):
-        for argv in (["--smoke"], ["--smoke", "a", "b"], ["--other"], ["url"]):
+        for argv in (["--smoke"], ["--smoke", "a", "b"], ["--other"], ["url"], ["url", "--smoke"]):
             with self.assertRaises(SystemExit) as cm:
                 main_with(argv)
             self.assertEqual(cm.exception.code, local_verify.__doc__, argv)
