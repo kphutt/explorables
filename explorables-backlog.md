@@ -16,7 +16,7 @@ Open work for explorables. Closed work is in [explorables-archive.md](explorable
 
 **Background:** the pages were renamed from explorables to explainables because the new name says what they are, and the repository follows in the order EX-9 to EX-16 (`docs/decisions/0004-rename-to-explainables.md`). Terms such as the deploy identity and the review tooling are defined in [explorables-notes.md](explorables-notes.md).
 
-Next ID: EX-19
+Next ID: EX-20
 
 ## Needs the maintainer
 
@@ -47,7 +47,7 @@ Next ID: EX-19
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
 | EX-11 | Make the review tooling find a repository by id, not name | agent | The merge tool that checks a pull request was reviewed matches on the repository name, so a rename would skip the review; it is kept in the maintainer's own tooling, outside any repository linked here. Blocks EX-12. | If its lookup matches on the repository name, change it to match on the id; if it already matches on id, record that and add the missing tests | Its tests pass, including a name match with a different id refusing and a never-onboarded repository skipping, and it finds this repository by id |
-| EX-18 | Decide whether `scripts/measure_idle_cpu.py` stays | agent | The script measures what a card preview costs an idle browser and is named in `AGENTS.md` and `pages/assets/README.md` as optional and outside the gate, yet no test covers it. Keeping an untested script has a cost, and so does removing a documented one. | If nothing besides those two docs uses it, either add tests for it or remove it and both doc mentions, and record which in the notes file | Either `python -m unittest discover -s scripts -p "test_*.py"` runs a test that imports the script, or `git grep measure_idle_cpu -- ':!explorables-backlog.md' ':!explorables-notes.md' ':!explorables-archive.md'` finds nothing; the choice has a Decision line in the notes file |
+| EX-19 | Test the checks `smoke.py` runs on every deploy | agent | `main` in `scripts/smoke.py`, which checks each candidate revision and the live site before and after a promotion, has no test, and the file is 49% covered. A check that stops failing there would let a bad revision serve. | If `python -m coverage run --include=scripts/smoke.py -m unittest scripts.test_smoke` still leaves `main` (lines 253 to 353) uncovered, add tests that run it against the test server the file's tests already use, one good response and one bad response per check | `python -m coverage report --include=scripts/smoke.py` after that run shows at least 85%, and a hand edit that removes any one check in `main` fails a test |
 
 ## Needs definition
 
